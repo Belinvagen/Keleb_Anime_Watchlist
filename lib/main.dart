@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const AnimeWatchlistApp());
-}
+import 'app.dart';
+import 'di/providers.dart';
 
-/// Temporary placeholder. Replaced by the themed app in part 2.
-class AnimeWatchlistApp extends StatelessWidget {
-  const AnimeWatchlistApp({super.key});
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'Anime Watchlist',
-      home: Scaffold(
-        body: Center(child: Text('Anime Watchlist')),
-      ),
-    );
-  }
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const AnimeWatchlistApp(),
+    ),
+  );
 }
