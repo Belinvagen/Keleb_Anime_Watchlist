@@ -1,0 +1,41 @@
+{
+  "pagination": {
+    "last_visible_page": 4,
+    "has_next_page": true,
+    "current_page": 1,
+    "items": { "count": 2, "total": 90, "per_page": 25 }
+  },
+  "data": [
+    {
+      "mal_id": 52991,
+      "images": {
+        "jpg": {
+          "image_url": "https://cdn.myanimelist.net/images/anime/1015/138006.jpg",
+          "large_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg"
+        }
+      },
+      "title": "Sousou no Frieren",
+      "title_english": "Frieren: Beyond Journey's End",
+      "type": "TV",
+      "episodes": 28,
+      "status": "Currently Airing",
+      "airing": true,
+      "score": 9,
+      "synopsis": "An elf mage looks back on a short adventure.",
+      "year": 2023
+    },
+    {
+      "mal_id": 99999,
+      "images": { "jpg": { "image_url": null }, "webp": { "image_url": null } },
+      "title": "Upcoming Show",
+      "title_english": null,
+      "type": null,
+      "episodes": null,
+      "status": "Not yet aired",
+      "airing": false,
+      "score": null,
+      "synopsis": null,
+      "year": null
+    }
+  ]
+}

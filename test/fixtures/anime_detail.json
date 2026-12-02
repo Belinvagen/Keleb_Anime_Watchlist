@@ -1,0 +1,33 @@
+{
+  "data": {
+    "mal_id": 52991,
+    "url": "https://myanimelist.net/anime/52991/Sousou_no_Frieren",
+    "images": {
+      "jpg": {
+        "image_url": "https://cdn.myanimelist.net/images/anime/1015/138006.jpg",
+        "small_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006t.jpg",
+        "large_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg"
+      },
+      "webp": {
+        "image_url": "https://cdn.myanimelist.net/images/anime/1015/138006.webp",
+        "small_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006t.webp",
+        "large_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006l.webp"
+      }
+    },
+    "approved": true,
+    "title": "Sousou no Frieren",
+    "title_english": "Frieren: Beyond Journey's End",
+    "title_japanese": "葬送のフリーレン",
+    "type": "TV",
+    "source": "Manga",
+    "episodes": 28,
+    "status": "Finished Airing",
+    "airing": false,
+    "score": 9.3,
+    "scored_by": 1000000,
+    "rank": 1,
+    "synopsis": "An elf mage looks back on a short adventure that meant more than she knew.",
+    "year": 2023,
+    "genres": [{ "mal_id": 2, "type": "anime", "name": "Adventure" }]
+  }
+}
