@@ -1,0 +1,83 @@
+import 'package:drift/drift.dart' show Value;
+
+import '../local/anime_dao.dart';
+import '../model/anime.dart';
+import '../remote/dto/anime_dto.dart';
+import '../remote/jikan_api.dart';
+import '../remote/safe_call.dart';
+import 'mappers.dart';
+
+/// Single source of truth for anime data.
+///
+/// Offline-first: screens only ever *watch* the database. The `refresh...`
+/// methods fetch from Jikan and write into the database, and the open
+/// streams then emit the new data by themselves. If a fetch fails, the
+/// cached rows are left untouched and an `AppException` is thrown.
+class AnimeRepository {
+  AnimeRepository({
+    required JikanApi api,
+    required AnimeDao dao,
+    DateTime Function()? clock,
+  })  : _api = api,
+        _dao = dao,
+        _clock = clock ?? DateTime.now;
+
+  final JikanApi _api;
+  final AnimeDao _dao;
+  final DateTime Function() _clock;
+
+  /// The Discover feed from the cache, in feed order.
+  Stream<List<Anime>> watchDiscover() => _dao
+      .watchDiscover()
+      .map((rows) => [for (final row in rows) row.toDomain()]);
+
+  /// One cached anime, or null until it has been fetched.
+  Stream<Anime?> watchAnime(int id) =>
+      _dao.watchById(id).map((row) => row?.toDomain());
+
+  /// Downloads this season's anime and replaces the Discover feed.
+  ///
+  /// Clearing the old positions and writing the new ones happens in one
+  /// transaction, so the screen never sees a half-written feed.
+  Future<void> refreshDiscover() async {
+    final response = await safeCall(() => _api.getSeasonNow());
+    final items = _withoutDuplicates(response.data);
+    final now = _clock();
+
+    await _dao.transaction(() async {
+      await _dao.clearDiscoverOrder();
+      await _dao.upsertAll([
+        for (var i = 0; i < items.length; i++)
+          items[i].toCompanion(fetchedAt: now, discoverOrder: Value(i)),
+      ]);
+    });
+  }
+
+  /// Downloads the full details of one anime into the cache.
+  /// Its position in the Discover feed (if any) is kept.
+  Future<void> refreshAnime(int id) async {
+    final response = await safeCall(() => _api.getAnime(id));
+    await _dao.upsertAll([response.data.toCompanion(fetchedAt: _clock())]);
+  }
+
+  /// Searches the catalog. Results are cached too, so opening one works
+  /// offline later, but they are not added to the Discover feed.
+  Future<List<Anime>> search(String query) async {
+    final response = await safeCall(() => _api.searchAnime(query));
+    final items = _withoutDuplicates(response.data);
+    final now = _clock();
+    await _dao.upsertAll([
+      for (final item in items) item.toCompanion(fetchedAt: now),
+    ]);
+    return [for (final item in items) item.toDomain()];
+  }
+
+  /// Jikan occasionally returns the same anime twice in one page.
+  List<AnimeDto> _withoutDuplicates(List<AnimeDto> items) {
+    final seen = <int>{};
+    return [
+      for (final item in items)
+        if (seen.add(item.malId)) item,
+    ];
+  }
+}
