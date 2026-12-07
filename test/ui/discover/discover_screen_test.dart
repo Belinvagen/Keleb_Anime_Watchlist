@@ -85,8 +85,9 @@ void main() {
     await tester.tap(find.byType(AnimeCard));
     await tester.pumpAndSettle();
 
-    // The detail screen is still a placeholder until part 8.
-    expect(find.text('Anime 42'), findsWidgets);
+    // Title shows in the app bar and in the page body.
+    expect(find.text('Anime 42'), findsNWidgets(2));
+    expect(find.text('Add to list'), findsOneWidget);
     expect(find.byType(BackButton), findsOneWidget);
   });
 }

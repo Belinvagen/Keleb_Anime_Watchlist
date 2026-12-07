@@ -5,10 +5,19 @@ import 'anime_poster.dart';
 
 /// One row in an anime list: poster, title, a short info line and the score.
 class AnimeCard extends StatelessWidget {
-  const AnimeCard({super.key, required this.anime, required this.onTap});
+  const AnimeCard({
+    super.key,
+    required this.anime,
+    required this.onTap,
+    this.heroTag,
+  });
 
   final Anime anime;
   final VoidCallback onTap;
+
+  /// When set, the poster flies to the detail page with this [Hero] tag.
+  /// Only one list on screen may use a given tag, so callers opt in.
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +39,12 @@ class AnimeCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AnimePoster(imageUrl: anime.imageUrl, title: anime.displayTitle),
+              _maybeHero(
+                AnimePoster(
+                  imageUrl: anime.imageUrl,
+                  title: anime.displayTitle,
+                ),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -91,4 +105,12 @@ class AnimeCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _maybeHero(Widget child) {
+    final tag = heroTag;
+    return tag == null ? child : Hero(tag: tag, child: child);
+  }
 }
+
+/// Hero tag shared by a Discover card's poster and the detail page poster.
+String posterHeroTag(int animeId) => 'anime-poster-$animeId';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/model/anime.dart';
 import '../common/invalid_route_screen.dart';
 import '../detail/detail_screen.dart';
 import '../discover/discover_screen.dart';
@@ -65,7 +66,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) return const InvalidRouteScreen();
-          return DetailScreen(animeId: id);
+          // `extra` is the tapped anime, when there is one.
+          final preview = state.extra is Anime ? state.extra as Anime : null;
+          return DetailScreen(animeId: id, preview: preview);
         },
       ),
       GoRoute(

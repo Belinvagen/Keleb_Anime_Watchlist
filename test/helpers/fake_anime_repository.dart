@@ -23,6 +23,13 @@ class FakeAnimeRepository implements AnimeRepository {
   Completer<void>? refreshGate;
 
   int refreshCount = 0;
+
+  /// What [refreshAnime] writes for an id (the "full record").
+  final Map<int, Anime> details = {};
+
+  /// When set, [refreshAnime] throws this.
+  AppException? refreshAnimeError;
+  int refreshAnimeCount = 0;
   final List<String> searches = [];
 
   /// Replaces the cached feed, like a database write would.
@@ -61,7 +68,16 @@ class FakeAnimeRepository implements AnimeRepository {
   }
 
   @override
-  Future<void> refreshAnime(int id) async {}
+  Future<void> refreshAnime(int id) async {
+    refreshAnimeCount++;
+    final error = refreshAnimeError;
+    if (error != null) throw error;
+    final detail = details[id];
+    if (detail != null) {
+      _byId[id] = detail;
+      _feedChanges.add(_feed);
+    }
+  }
 
   @override
   Future<List<Anime>> search(String query) async {
@@ -71,9 +87,16 @@ class FakeAnimeRepository implements AnimeRepository {
 }
 
 /// A domain [Anime] with defaults; no image so tests never hit the network.
-Anime anime(int id, {String? title, double? score = 8.5}) => Anime(
+Anime anime(
+  int id, {
+  String? title,
+  double? score = 8.5,
+  String? synopsis,
+}) =>
+    Anime(
       id: id,
       title: title ?? 'Anime $id',
+      synopsis: synopsis,
       type: 'TV',
       episodes: 12,
       status: 'Currently Airing',

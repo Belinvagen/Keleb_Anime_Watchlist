@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/model/anime.dart';
 import '../common/anime_card.dart';
 import '../common/async_state_view.dart';
+import '../common/offline_banner.dart';
 import '../navigation/app_router.dart';
 import 'discover_notifier.dart';
 
@@ -31,7 +32,7 @@ class DiscoverScreen extends ConsumerWidget {
       body: Column(
         children: [
           if (state.offlineMessage != null)
-            _OfflineBanner(
+            OfflineBanner(
               message: state.offlineMessage!,
               onRetry: notifier.refresh,
             ),
@@ -54,7 +55,13 @@ class DiscoverScreen extends ConsumerWidget {
                     return AnimeCard(
                       key: ValueKey(anime.id),
                       anime: anime,
-                      onTap: () => context.push(AppRoutes.anime(anime.id)),
+                      heroTag: posterHeroTag(anime.id),
+                      // The anime goes along as `extra` so the detail page
+                      // can draw at once and the Hero has a target.
+                      onTap: () => context.push(
+                        AppRoutes.anime(anime.id),
+                        extra: anime,
+                      ),
                     );
                   },
                 ),
@@ -62,41 +69,6 @@ class DiscoverScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Small strip shown above cached data when the last refresh failed.
-class _OfflineBanner extends StatelessWidget {
-  const _OfflineBanner({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.secondaryContainer,
-      child: Semantics(
-        liveRegion: true,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-          child: Row(
-            children: [
-              Icon(Icons.cloud_off, color: colors.onSecondaryContainer),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Showing saved data. $message',
-                  style: TextStyle(color: colors.onSecondaryContainer),
-                ),
-              ),
-              TextButton(onPressed: onRetry, child: const Text('Retry')),
-            ],
-          ),
-        ),
       ),
     );
   }

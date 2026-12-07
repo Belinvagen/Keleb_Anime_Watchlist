@@ -2,6 +2,7 @@ import 'package:anime_watchlist/ui/navigation/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_anime_repository.dart';
 import '../../helpers/pump_app.dart';
 
 /// The title shown in the top app bar (the bottom bar uses the same words).
@@ -31,11 +32,15 @@ void main() {
 
   testWidgets('detail route gets its argument and back returns to the tab',
       (tester) async {
-    final container = await pumpApp(tester);
+    final container = await pumpApp(
+      tester,
+      animeRepository: FakeAnimeRepository(cached: [anime(1)]),
+    );
 
     container.read(routerProvider).push(AppRoutes.anime(1));
     await tester.pumpAndSettle();
-    expect(find.text('Anime 1'), findsOneWidget);
+    expect(find.text('Anime 1'), findsWidgets);
+    expect(find.text('Add to list'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
