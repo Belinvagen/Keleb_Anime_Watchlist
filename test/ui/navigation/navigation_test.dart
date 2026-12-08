@@ -48,12 +48,16 @@ void main() {
   });
 
   testWidgets('entry route gets its argument', (tester) async {
-    final container = await pumpApp(tester);
+    final container = await pumpApp(
+      tester,
+      animeRepository: FakeAnimeRepository(cached: [anime(1)]),
+    );
 
     container.read(routerProvider).push(AppRoutes.entry(1));
     await tester.pumpAndSettle();
 
-    expect(find.text('Entry form for anime 1'), findsOneWidget);
+    expect(find.text('Anime 1'), findsOneWidget);
+    expect(find.text('Add to list'), findsWidgets);
   });
 
   testWidgets('a non-numeric id shows the not-found screen', (tester) async {

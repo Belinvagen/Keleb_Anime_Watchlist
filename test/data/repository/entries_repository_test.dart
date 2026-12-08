@@ -68,4 +68,18 @@ void main() {
 
     expect(await repository.watchEntry(2).first, isNull);
   });
+
+  test('restore puts an entry back with its original timestamp', () async {
+    await repository.save(
+      const ListEntry(animeId: 1, status: WatchStatus.watching),
+    );
+    final saved = (await repository.watchEntry(1).first)!;
+    await repository.delete(1);
+
+    now = now.add(const Duration(hours: 1));
+    await repository.restore(saved);
+
+    expect(await repository.watchEntry(1).first, saved);
+    expect(saved.updatedAt, isNot(now));
+  });
 }

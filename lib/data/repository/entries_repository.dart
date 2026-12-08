@@ -35,5 +35,13 @@ class EntriesRepository {
     return _dao.upsert(entry.toCompanion(updatedAt: _clock()));
   }
 
+  /// Puts a deleted [entry] back exactly as it was, keeping its original
+  /// `updatedAt` so it returns to the same place in the list (used by Undo).
+  Future<void> restore(ListEntry entry) {
+    return _dao.upsert(
+      entry.toCompanion(updatedAt: entry.updatedAt ?? _clock()),
+    );
+  }
+
   Future<void> delete(int animeId) => _dao.deleteEntry(animeId);
 }

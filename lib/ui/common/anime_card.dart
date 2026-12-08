@@ -16,7 +16,8 @@ class AnimeCard extends StatelessWidget {
   final VoidCallback onTap;
 
   /// When set, the poster flies to the detail page with this [Hero] tag.
-  /// Only one list on screen may use a given tag, so callers opt in.
+  /// Optional because a page may show the same anime twice (two Heroes
+  /// with one tag is an error), so each list opts in.
   final Object? heroTag;
 
   @override

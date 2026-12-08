@@ -76,7 +76,7 @@ void main() {
     await tester.tap(find.text('Add to list'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Entry form for anime 7'), findsOneWidget);
+    expect(find.text('Episodes watched'), findsOneWidget);
   });
 
   testWidgets('shows an error with retry when nothing is cached',
