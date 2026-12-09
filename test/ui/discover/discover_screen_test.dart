@@ -90,4 +90,72 @@ void main() {
     expect(find.text('Add to list'), findsOneWidget);
     expect(find.byType(BackButton), findsOneWidget);
   });
+
+  group('search', () {
+    testWidgets('typing shows results and clearing returns to the feed',
+        (tester) async {
+      final repository = FakeAnimeRepository()
+        ..nextFeed = [anime(1, title: 'Feed show')]
+        ..searchResults['dandadan'] = [anime(2, title: 'Dandadan')];
+      await pumpApp(tester, animeRepository: repository);
+
+      await tester.enterText(find.byType(SearchBar), 'dandadan');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(repository.searches, ['dandadan']);
+      expect(find.text('Dandadan'), findsOneWidget);
+      expect(find.text('Feed show'), findsNothing);
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Feed show'), findsOneWidget);
+      expect(find.text('Dandadan'), findsNothing);
+    });
+
+    testWidgets('one character asks for more', (tester) async {
+      final repository = FakeAnimeRepository();
+      await pumpApp(tester, animeRepository: repository);
+
+      await tester.enterText(find.byType(SearchBar), 'a');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Keep typing'), findsOneWidget);
+      expect(repository.searches, isEmpty);
+    });
+
+    testWidgets('a rate limit shows the message and Retry', (tester) async {
+      final repository = FakeAnimeRepository()
+        ..searchError = const RateLimitedException();
+      await pumpApp(tester, animeRepository: repository);
+
+      await tester.enterText(find.byType(SearchBar), 'frieren');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Too many requests. Please wait a moment and try again.'),
+        findsOneWidget,
+      );
+
+      repository
+        ..searchError = null
+        ..searchResults['frieren'] = [anime(1, title: 'Frieren')];
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Frieren'), findsOneWidget);
+    });
+
+    testWidgets('no results shows the empty state', (tester) async {
+      await pumpApp(tester);
+
+      await tester.enterText(find.byType(SearchBar), 'zzzz');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No results'), findsOneWidget);
+    });
+  });
 }

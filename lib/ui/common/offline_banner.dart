@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 
 /// Small strip shown above cached data when the last refresh failed.
 class OfflineBanner extends StatelessWidget {
-  const OfflineBanner(
-      {super.key, required this.message, required this.onRetry});
+  const OfflineBanner({
+    super.key,
+    required this.message,
+    required this.onRetry,
+    this.prefix = 'Showing saved data.',
+  });
 
   final String message;
   final VoidCallback onRetry;
+
+  /// Says what is still on screen, e.g. "Showing earlier results.".
+  final String prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,7 @@ class OfflineBanner extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Showing saved data. $message',
+                  '$prefix $message',
                   style: TextStyle(color: colors.onSecondaryContainer),
                 ),
               ),

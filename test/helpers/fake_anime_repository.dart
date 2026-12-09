@@ -30,7 +30,19 @@ class FakeAnimeRepository implements AnimeRepository {
   /// When set, [refreshAnime] throws this.
   AppException? refreshAnimeError;
   int refreshAnimeCount = 0;
+
+  /// Every query passed to [search], in order.
   final List<String> searches = [];
+
+  /// What [search] returns per query (empty list when missing).
+  final Map<String, List<Anime>> searchResults = {};
+
+  /// When set, [search] throws this.
+  AppException? searchError;
+
+  /// When set, [search] waits for it, so a test can look at the state
+  /// while a request runs.
+  Completer<void>? searchGate;
 
   /// Replaces the cached feed, like a database write would.
   void setFeed(List<Anime> feed) {
@@ -82,7 +94,10 @@ class FakeAnimeRepository implements AnimeRepository {
   @override
   Future<List<Anime>> search(String query) async {
     searches.add(query);
-    return [];
+    await searchGate?.future;
+    final error = searchError;
+    if (error != null) throw error;
+    return searchResults[query] ?? [];
   }
 }
 
