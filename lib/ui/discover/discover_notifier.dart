@@ -42,6 +42,12 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
 
   String? _error;
 
+  /// When the feed was last refreshed successfully (null: never).
+  DateTime? _lastRefreshed;
+
+  /// How old the feed may get before [refreshIfStale] fetches it again.
+  static const staleAfter = Duration(minutes: 5);
+
   @override
   DiscoverState build() {
     final repository = ref.watch(animeRepositoryProvider);
@@ -68,6 +74,18 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
     return future;
   }
 
+  /// Called when the app comes back to the foreground. Refreshes only when
+  /// the last successful refresh is older than [staleAfter] (or never
+  /// happened), so switching apps quickly does not spam the API.
+  /// Returns true when a refresh was started.
+  bool refreshIfStale() {
+    final last = _lastRefreshed;
+    final now = ref.read(clockProvider)();
+    if (last != null && now.difference(last) < staleAfter) return false;
+    unawaited(refresh());
+    return true;
+  }
+
   /// Does the work. Touches `state` only after its first `await`, by which
   /// time [_inFlight] has been set by the caller.
   Future<void> _fetch() async {
@@ -75,6 +93,7 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
     try {
       final repository = ref.read(animeRepositoryProvider);
       await repository.refreshDiscover();
+      _lastRefreshed = ref.read(clockProvider)();
       // Read the fresh rows now instead of waiting for the stream, so the
       // screen never flashes "empty" between the write and the emission.
       _cached = await repository.watchDiscover().first;

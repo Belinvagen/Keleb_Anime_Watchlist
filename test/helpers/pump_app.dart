@@ -16,6 +16,7 @@ Future<ProviderContainer> pumpApp(
   AnimeRepository? animeRepository,
   EntriesRepository? entriesRepository,
   Map<String, Object> prefs = const {},
+  DateTime Function()? clock,
   bool settle = true,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
@@ -26,6 +27,7 @@ Future<ProviderContainer> pumpApp(
       sharedPreferencesProvider.overrideWithValue(sharedPrefs),
       animeRepositoryProvider
           .overrideWithValue(animeRepository ?? FakeAnimeRepository()),
+      if (clock != null) clockProvider.overrideWithValue(clock),
       entriesRepositoryProvider
           .overrideWithValue(entriesRepository ?? FakeEntriesRepository()),
     ],

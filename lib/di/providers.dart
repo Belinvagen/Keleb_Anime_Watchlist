@@ -21,6 +21,9 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
   ),
 );
 
+/// The current time. Tests override it to move time forward without waiting.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 // ---- Network ----
 
 final dioProvider = Provider<Dio>((ref) {
