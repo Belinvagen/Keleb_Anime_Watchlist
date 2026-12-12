@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_anime_repository.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/screen_size.dart';
 
 void main() {
   testWidgets('shows a spinner while the first load runs', (tester) async {
@@ -79,6 +80,9 @@ void main() {
   });
 
   testWidgets('tapping a card opens its detail route', (tester) async {
+    // A phone: one pane. (The default test screen is 800 dp wide, which
+    // now shows the two-pane layout; see adaptive_layout_test.dart.)
+    setScreenSize(tester, 400);
     final repository = FakeAnimeRepository()..nextFeed = [anime(42)];
 
     await pumpApp(tester, animeRepository: repository);

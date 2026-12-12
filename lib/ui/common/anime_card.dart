@@ -10,6 +10,7 @@ class AnimeCard extends StatelessWidget {
     required this.anime,
     required this.onTap,
     this.heroTag,
+    this.selected = false,
   });
 
   final Anime anime;
@@ -19,6 +20,9 @@ class AnimeCard extends StatelessWidget {
   /// Optional because a page may show the same anime twice (two Heroes
   /// with one tag is an error), so each list opts in.
   final Object? heroTag;
+
+  /// Highlighted as the anime shown in the detail pane (wide screens).
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -31,76 +35,80 @@ class AnimeCard extends StatelessWidget {
     ].join(' · ');
 
     return Card(
+      color: selected ? colors.secondaryContainer : null,
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _maybeHero(
-                AnimePoster(
-                  imageUrl: anime.imageUrl,
-                  title: anime.displayTitle,
+      child: Semantics(
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _maybeHero(
+                  AnimePoster(
+                    imageUrl: anime.imageUrl,
+                    title: anime.displayTitle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      anime.displayTitle,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (info.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        info,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                        anime.displayTitle,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                    if (anime.status != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        anime.status!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                    if (anime.score != null) ...[
-                      const SizedBox(height: 8),
-                      Semantics(
-                        label: 'Score ${anime.score!.toStringAsFixed(2)}',
-                        child: ExcludeSemantics(
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colors.primary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                anime.score!.toStringAsFixed(2),
-                                style: theme.textTheme.labelLarge,
-                              ),
-                            ],
+                      if (info.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          info,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
-                      ),
+                      ],
+                      if (anime.status != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          anime.status!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      if (anime.score != null) ...[
+                        const SizedBox(height: 8),
+                        Semantics(
+                          label: 'Score ${anime.score!.toStringAsFixed(2)}',
+                          child: ExcludeSemantics(
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.star_rounded,
+                                  size: 18,
+                                  color: colors.primary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  anime.score!.toStringAsFixed(2),
+                                  style: theme.textTheme.labelLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

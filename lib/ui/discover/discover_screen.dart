@@ -7,12 +7,19 @@ import '../common/active_tab_hero_mode.dart';
 import '../common/anime_card.dart';
 import '../common/async_state_view.dart';
 import '../common/offline_banner.dart';
+import '../detail/anime_detail_view.dart';
 import '../navigation/app_router.dart';
 import 'discover_notifier.dart';
 import 'search_notifier.dart';
+import 'selected_anime.dart';
 
 /// Currently airing anime, plus a search field on top. With text in the
 /// field the screen shows search results instead of the feed.
+///
+/// Adaptive: below [twoPaneBreakpoint] wide, tapping a card opens the
+/// detail page (`/anime/:id`). At 600 dp or wider (tablets, phones in
+/// landscape) the list stays on the left and the selected anime is shown
+/// on the right, using [selectedAnimeIdProvider].
 ///
 /// Only renders [DiscoverState] / [SearchState] and forwards events to
 /// [DiscoverNotifier] / [SearchNotifier].
@@ -40,23 +47,98 @@ class DiscoverScreen extends ConsumerWidget {
                 )
               : null,
         ),
-        body: Column(
-          children: [
-            const _SearchField(),
-            Expanded(
-              child: searching ? const _SearchResults() : const _Feed(),
-            ),
-          ],
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final twoPane = constraints.maxWidth >= twoPaneBreakpoint;
+            final list = Column(
+              children: [
+                const _SearchField(),
+                Expanded(
+                  child: searching
+                      ? _SearchResults(twoPane: twoPane)
+                      : _Feed(twoPane: twoPane),
+                ),
+              ],
+            );
+            if (!twoPane) return list;
+
+            return Row(
+              children: [
+                // The list keeps a comfortable reading width; the detail
+                // pane gets the rest.
+                SizedBox(width: listPaneWidth, child: list),
+                const VerticalDivider(width: 1),
+                const Expanded(child: _DetailPane()),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// Opens the detail page; the anime goes along as `extra` so the page can
-/// draw at once and the Hero has a target.
-void _openDetail(BuildContext context, Anime anime) =>
+/// Width (dp) from which Discover shows list and detail side by side.
+/// 600 dp is where Material 3 window size classes go from "compact" to
+/// "medium".
+const double twoPaneBreakpoint = 600;
+
+/// Width of the list in the two-pane layout.
+const double listPaneWidth = 360;
+
+/// What tapping a card does. One pane: open the detail page; the anime goes
+/// along as `extra` so the page can draw at once and the Hero has a target.
+/// Two panes: show it on the right instead.
+void _openDetail(
+  BuildContext context,
+  WidgetRef ref,
+  Anime anime, {
+  required bool twoPane,
+}) {
+  if (twoPane) {
+    ref.read(selectedAnimeIdProvider.notifier).select(anime.id);
+  } else {
     context.push(AppRoutes.anime(anime.id), extra: anime);
+  }
+}
+
+/// Right-hand pane: the selected anime, or a hint when none is selected.
+class _DetailPane extends ConsumerWidget {
+  const _DetailPane();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = ref.watch(selectedAnimeIdProvider);
+    if (id == null) {
+      final colors = Theme.of(context).colorScheme;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.touch_app_outlined,
+                  size: 48, color: colors.onSurfaceVariant),
+              const SizedBox(height: 12),
+              Text(
+                'Select an anime to see its details',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    // A new key per anime resets the pane (scroll position, "Show more").
+    // No Hero here: the list card with the same tag is on this page too.
+    return AnimeDetailView(
+      key: ValueKey('detail-pane-$id'),
+      animeId: id,
+      showRefreshBar: true,
+    );
+  }
+}
 
 class _SearchField extends ConsumerStatefulWidget {
   const _SearchField();
@@ -107,12 +189,15 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
 }
 
 class _SearchResults extends ConsumerWidget {
-  const _SearchResults();
+  const _SearchResults({required this.twoPane});
+
+  final bool twoPane;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(searchProvider);
     final notifier = ref.read(searchProvider.notifier);
+    final selectedId = twoPane ? ref.watch(selectedAnimeIdProvider) : null;
 
     final (emptyTitle, emptyMessage) = state.isTooShort
         ? (
@@ -148,7 +233,9 @@ class _SearchResults extends ConsumerWidget {
                   key: ValueKey(anime.id),
                   anime: anime,
                   heroTag: posterHeroTag(anime.id),
-                  onTap: () => _openDetail(context, anime),
+                  selected: anime.id == selectedId,
+                  onTap: () =>
+                      _openDetail(context, ref, anime, twoPane: twoPane),
                 );
               },
             ),
@@ -160,12 +247,15 @@ class _SearchResults extends ConsumerWidget {
 }
 
 class _Feed extends ConsumerWidget {
-  const _Feed();
+  const _Feed({required this.twoPane});
+
+  final bool twoPane;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(discoverProvider);
     final notifier = ref.read(discoverProvider.notifier);
+    final selectedId = twoPane ? ref.watch(selectedAnimeIdProvider) : null;
 
     return Column(
       children: [
@@ -194,7 +284,9 @@ class _Feed extends ConsumerWidget {
                     key: ValueKey(anime.id),
                     anime: anime,
                     heroTag: posterHeroTag(anime.id),
-                    onTap: () => _openDetail(context, anime),
+                    selected: anime.id == selectedId,
+                    onTap: () =>
+                        _openDetail(context, ref, anime, twoPane: twoPane),
                   );
                 },
               ),
