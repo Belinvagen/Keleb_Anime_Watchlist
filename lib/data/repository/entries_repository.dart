@@ -25,6 +25,11 @@ class EntriesRepository {
         );
   }
 
+  /// One shelf right now (no stream). Used by the background check.
+  Future<List<ListEntry>> getByStatus(WatchStatus status) async => [
+        for (final row in await _dao.getByStatus(status)) row.toDomain(),
+      ];
+
   /// The entry for one anime, or null when it is not on the list.
   Stream<ListEntry?> watchEntry(int animeId) =>
       _dao.watchEntry(animeId).map((row) => row?.toDomain());

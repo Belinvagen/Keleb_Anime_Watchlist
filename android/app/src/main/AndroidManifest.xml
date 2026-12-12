@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ asks the user before an app may post notifications.
+         Requested at runtime when "Episode notifications" is turned on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Anime Watchlist"
         android:name="${applicationName}"

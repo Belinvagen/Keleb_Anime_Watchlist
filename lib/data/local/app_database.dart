@@ -21,7 +21,17 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Opens the on-device database file.
-  factory AppDatabase.open() => AppDatabase(driftDatabase(name: databaseName));
+  ///
+  /// Both the UI isolate and the background worker (part 12) call this.
+  /// `shareAcrossIsolates` makes them talk to one drift server isolate
+  /// instead of opening the file twice, so writes never hit "database is
+  /// locked" and the UI's streams see the worker's updates.
+  factory AppDatabase.open() => AppDatabase(
+        driftDatabase(
+          name: databaseName,
+          native: const DriftNativeOptions(shareAcrossIsolates: true),
+        ),
+      );
 
   @override
   int get schemaVersion => 1;

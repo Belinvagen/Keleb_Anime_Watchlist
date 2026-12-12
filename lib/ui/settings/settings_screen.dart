@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,7 +54,16 @@ class SettingsScreen extends ConsumerWidget {
               'Check the shows you are watching for new episodes',
             ),
             value: state.notificationsEnabled,
-            onChanged: notifier.setNotificationsEnabled,
+            onChanged: (value) async {
+              final ok = await notifier.setNotificationsEnabled(value);
+              if (!ok && context.mounted) {
+                _showMessage(
+                  context,
+                  'Notifications are blocked. Allow them for Anime Watchlist '
+                  'in system settings to get episode updates.',
+                );
+              }
+            },
           ),
           SwitchListTile(
             secondary: const Icon(Icons.wifi),
@@ -64,6 +74,37 @@ class SettingsScreen extends ConsumerWidget {
             onChanged:
                 state.notificationsEnabled ? notifier.setWifiOnlySync : null,
           ),
+          ListTile(
+            leading: const Icon(Icons.sync),
+            title: const Text('Check now'),
+            subtitle: const Text('Look for new episodes in the background'),
+            enabled: state.notificationsEnabled,
+            onTap: () async {
+              await notifier.checkNow();
+              if (context.mounted) {
+                _showMessage(context, 'Checking for new episodes…');
+              }
+            },
+          ),
+          // Never part of a release build.
+          if (kDebugMode)
+            ListTile(
+              leading: const Icon(Icons.bug_report_outlined),
+              title: const Text('Debug: pretend an episode is missing'),
+              subtitle: const Text(
+                'Lowers a stored episode count so the next check finds a change',
+              ),
+              onTap: () async {
+                final title = await notifier.debugRewindEpisode();
+                if (!context.mounted) return;
+                _showMessage(
+                  context,
+                  title == null
+                      ? 'Add a show to Watching first'
+                      : 'Lowered the episode count of $title. Tap Check now.',
+                );
+              },
+            ),
           const Divider(),
           const _SectionHeader('About'),
           const ListTile(
@@ -78,6 +119,12 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+void _showMessage(BuildContext context, String text) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
 }
 
 class _SectionHeader extends StatelessWidget {

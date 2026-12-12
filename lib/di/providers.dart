@@ -10,6 +10,8 @@ import '../data/remote/jikan_api.dart';
 import '../data/repository/anime_repository.dart';
 import '../data/repository/entries_repository.dart';
 import '../data/repository/settings_repository.dart';
+import '../work/episode_check_scheduler.dart';
+import '../work/episode_notifications.dart';
 
 // The only place in the app where dependencies are constructed.
 // Tests replace any of these with `ProviderScope(overrides: [...])`.
@@ -69,4 +71,17 @@ final entriesRepositoryProvider = Provider<EntriesRepository>(
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(sharedPreferencesProvider)),
+);
+
+// ---- Background work ----
+
+/// Schedules and cancels the WorkManager episode check.
+/// Tests override it with a fake that records calls.
+final episodeCheckSchedulerProvider = Provider<EpisodeCheckScheduler>(
+  (ref) => EpisodeCheckScheduler(),
+);
+
+/// Notification permission (Android 13+) and showing notifications.
+final episodeNotificationsProvider = Provider<EpisodeNotifications>(
+  (ref) => EpisodeNotifications(),
 );

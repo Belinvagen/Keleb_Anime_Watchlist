@@ -35,6 +35,27 @@ class AnimeRepository {
   Stream<Anime?> watchAnime(int id) =>
       _dao.watchById(id).map((row) => row?.toDomain());
 
+  /// One cached anime right now (no stream), or null when not cached.
+  Future<Anime?> getAnime(int id) async =>
+      (await _dao.getById(id))?.toDomain();
+
+  /// Debug only: makes the cached row look one episode behind, so the next
+  /// background check finds a "new" episode. When the episode count is
+  /// unknown, the status is changed instead. Returns false if not cached.
+  Future<bool> debugRewind(int id) async {
+    final row = await _dao.getById(id);
+    if (row == null) return false;
+    final episodes = row.episodes;
+    if (episodes != null && episodes > 0) {
+      await _dao.updateEpisodeInfo(id,
+          episodes: episodes - 1, status: row.status);
+    } else {
+      await _dao.updateEpisodeInfo(id,
+          episodes: episodes, status: 'Not yet aired');
+    }
+    return true;
+  }
+
   /// Downloads this season's anime and replaces the Discover feed.
   ///
   /// Clearing the old positions and writing the new ones happens in one

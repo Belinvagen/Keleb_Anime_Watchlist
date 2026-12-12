@@ -49,6 +49,10 @@ class FakeEntriesRepository implements EntriesRepository {
           ]);
 
   @override
+  Future<List<ListEntry>> getByStatus(WatchStatus status) async =>
+      [for (final e in _entries.values) if (e.status == status) e];
+
+  @override
   Stream<ListEntry?> watchEntry(int animeId) => _watch(() => _entries[animeId]);
 
   @override
