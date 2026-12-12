@@ -6,7 +6,10 @@ plugins {
 
 android {
     namespace = "com.keleb.anime_watchlist"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and androidx.core 1.19 need API 37 to compile.
+    // This only changes which APIs we compile against; minSdk and targetSdk
+    // (what devices it runs on and how it behaves) stay the same.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
