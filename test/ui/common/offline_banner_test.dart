@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('shows the prefix and message; Retry calls back',
-      (tester) async {
+  testWidgets('shows the prefix and message; Retry calls back', (tester) async {
     var retries = 0;
     await tester.pumpWidget(
       MaterialApp(

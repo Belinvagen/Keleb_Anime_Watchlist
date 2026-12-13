@@ -1,38 +1,125 @@
 # Anime Watchlist
 
 An Android app for discovering anime, searching the catalog, and tracking what you watch. The list and
-search results stay available offline. Final project for the Android Development course, demo on 14.12.
+search results stay available offline, and a background task notifies you when a show you are watching
+gets a new episode. Final project for the Android Development course, demo on 14.12.
 
-> Status: work in progress. Sections marked _TODO_ are filled in as the app is built (see `docs/PLAN.md`).
+## Features
+
+- **Discover**: anime airing this season, with pull-to-refresh and a debounced search bar.
+- **Detail**: poster, facts, score, synopsis with "Show more", and your list status.
+- **My List**: Watching / Planned / Completed tabs, swipe to delete with Undo.
+- **Add / edit form**: status, episodes watched (validated against the total), rating, notes.
+- **Settings**: light, dark or system theme; episode notifications; sync on Wi-Fi only.
+- **Offline-first**: everything shown comes from a local database; the network only refreshes it.
+- **Background check**: WorkManager looks for new episodes every 6 hours and posts a notification.
+- **Adaptive layout**: on tablets and phones in landscape (600 dp and wider), Discover shows the list
+  and the selected anime side by side.
 
 ## Track
 
 Flutter (Dart), with Riverpod for state and dependency injection.
-_TODO: one paragraph on why Flutter was chosen._
+
+We chose Flutter because one declarative UI toolkit covers everything the course asks for: Material 3
+components and dynamic light/dark themes are built in, and a `Notifier` + immutable state works like a
+ViewModel with `StateFlow` in Compose. Hot reload made iterating on screens fast. Its test tooling was
+the deciding factor: widget tests render real screens without an emulator, so every screen, state
+holder and repository is covered by tests that run in about a minute on any laptop. Android-specific
+parts (WorkManager, notifications, the Android 13+ permission) are reached through well-maintained
+plugins.
 
 ## API
 
-[Jikan v4](https://docs.api.jikan.moe/), an unofficial REST API for MyAnimeList. No API key is needed.
+[Jikan v4](https://docs.api.jikan.moe/), an unofficial REST API for MyAnimeList. No API key is needed,
+so the repository contains no secrets.
+
+| Endpoint | Used for |
+| --- | --- |
+| `GET /seasons/now` | Discover feed |
+| `GET /anime?q=` | Search |
+| `GET /anime/{id}` | Detail page and the background episode check |
+
+Jikan allows about 3 requests per second. The app debounces search (400 ms), keeps a 400 ms gap between
+calls in the background task, and turns HTTP 429 into a readable "Too many requests" message with Retry.
 
 ## Setup
 
-1. Install Flutter (stable channel) and an Android emulator or device.
+1. Install Flutter (stable channel; built with 3.47) and the Android SDK with platform 37.
 2. Clone the repository and open the folder.
-3. If the `android/` folder is missing, generate it once without touching the existing code:
-   `flutter create --platforms android --project-name anime_watchlist .`
-4. `flutter pub get`
-5. Generate code (once the data layer exists): `dart run build_runner build --delete-conflicting-outputs`
-6. `flutter run`
+3. `flutter pub get`
+4. Generated code (`*.g.dart`) is committed. After changing a model, table or API interface, run:
+   `dart run build_runner build --delete-conflicting-outputs`
+5. Start an emulator or connect a phone, then `flutter run`.
 
-Checks: `flutter analyze` and `flutter test`.
+On a machine with 8 GB of RAM or less, close other heavy apps before the first Android build. Gradle is
+capped at 3 GB in `android/gradle.properties`.
+
+### Checks
+
+```bash
+flutter analyze                                  # static analysis, expected: no issues
+flutter test                                     # 167 unit and widget tests
+flutter test integration_test/app_test.dart      # end-to-end flow (needs a device or emulator)
+flutter test --coverage                          # writes coverage/lcov.info (93% of lines)
+```
+
+### Trying the background check
+
+Turn on **Settings → Episode notifications** and allow the permission. Add an airing show to
+**Watching**. In a debug build, tap **Debug: pretend an episode is missing**, then **Check now**. A
+notification such as "Frieren: 11 → 12 episodes" appears within about a minute.
 
 ## Screenshots
 
-_TODO: light and dark screenshots._
+_To be added by the developers before submission. Take them on an emulator with
+`adb exec-out screencap -p > docs/screenshots/<name>.png` and link them here._
+
+| Screen | Light | Dark |
+| --- | --- | --- |
+| Discover | _TODO_ | _TODO_ |
+| Detail | _TODO_ | _TODO_ |
+| My List | _TODO_ | _TODO_ |
+| Add / edit form | _TODO_ | _TODO_ |
+| Settings | _TODO_ | _TODO_ |
+| Tablet / landscape (two panes) | _TODO_ | _TODO_ |
+| Notification | _TODO_ | n/a |
 
 ## Requirement coverage
 
-_TODO: table that names the file for each of the 13 core requirements._
+| # | Requirement | Where |
+| --- | --- | --- |
+| 1 | Screens: list, detail, form | `lib/ui/discover/discover_screen.dart`, `lib/ui/list/list_screen.dart`, `lib/ui/detail/detail_screen.dart`, `lib/ui/entry/entry_screen.dart` |
+| 2 | Lazy list with real data | `ListView.builder` in `discover_screen.dart` and `list_screen.dart`, fed by Jikan through the database |
+| 3 | Material 3 theme, light and dark | `lib/ui/theme/app_theme.dart` (`ColorScheme.fromSeed`), `theme_mode_notifier.dart`, theme switch in Settings |
+| 6 | Lifecycle | `lib/app.dart` (`AppLifecycleListener`: refresh on resume when data is older than 5 minutes); rotation keeps state (`test/ui/rotation_test.dart`) |
+| 7 | State holders, no logic in UI | `*_notifier.dart` in every `lib/ui/<screen>/` folder; screens only render state and forward events |
+| 8 | Bottom bar plus argument route | `lib/ui/navigation/app_router.dart` (`StatefulShellRoute` with 3 tabs, `/anime/:id`, `/entry/:animeId`), `app_shell.dart` (`NavigationBar`) |
+| 9 | Loading, error with retry, empty states | `lib/ui/common/ui_state.dart` (sealed `UiState`), `async_state_view.dart`, `offline_banner.dart` |
+| 10 | REST API with typed models | `lib/data/remote/jikan_api.dart` (Retrofit), `dto/` (`json_serializable`), `safe_call.dart` + `app_exception.dart` (typed errors) |
+| 11 | Repository plus dependency injection | `lib/data/repository/`, `lib/di/providers.dart` (Riverpod; tests override any provider) |
+| 12 | Database with 2 tables, reactive query, saved setting, offline list | `lib/data/local/tables.dart` (`anime`, `list_entries` with a foreign key), `entries_dao.dart` (`watchByStatus` join stream), `settings_repository.dart` (`shared_preferences`), offline banner on cached data |
+| 13 | WorkManager task with notification and Android 13+ permission | `lib/work/` (`callback_dispatcher.dart`, `episode_check.dart`, `episode_check_scheduler.dart`, `episode_notifications.dart`), `POST_NOTIFICATIONS` in `android/app/src/main/AndroidManifest.xml`, permission request in `settings_notifier.dart` |
+
+**Extras:** debounced search (`search_notifier.dart`), adaptive two-pane layout (`discover_screen.dart`,
+`anime_detail_view.dart`), shared-element Hero animation for posters, swipe to delete with Undo, offline
+image cache (`cached_network_image`), and accessibility labels for posters, scores and buttons.
+
+## Architecture
+
+```
+UI (screens)  ──watch──▶  state holders (Riverpod Notifiers)
+                                   │ call
+                                   ▼
+                            repositories  ──▶  Jikan API (dio + retrofit)
+                                   │
+                                   ▼ write / watch (streams)
+                            drift database (SQLite)
+```
+
+Screens never talk to the network or the database directly; `grep -rE "package:(dio|retrofit|drift)" lib/ui`
+prints nothing. Repositories write API results into the database, and screens watch database streams,
+so the UI updates by itself and works offline. The background task runs in its own isolate and builds
+its own API client and database connection through the same factory functions.
 
 ## Project structure
 
@@ -42,5 +129,6 @@ _TODO: table that names the file for each of the 13 core requirements._
 | `lib/data/` | API client, database, repositories, domain models. |
 | `lib/di/` | Riverpod providers: the only place dependencies are constructed. |
 | `lib/work/` | WorkManager background task and notifications. |
-| `test/` | Unit and widget tests. |
+| `test/` | Unit and widget tests, mirroring `lib/`. Shared fakes in `test/helpers/`. |
+| `integration_test/` | End-to-end flow: Discover → Detail → form → My List. |
 | `docs/` | Implementation plan. |

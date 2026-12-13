@@ -53,8 +53,7 @@ void main() {
     expect(await notifications.requestPermission(), isFalse);
 
     // The plugin is initialized only once.
-    verify(() => plugin.initialize(settings: any(named: 'settings')))
-        .called(1);
+    verify(() => plugin.initialize(settings: any(named: 'settings'))).called(1);
   });
 
   test('show posts one notification per anime on the episode channel',

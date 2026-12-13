@@ -36,14 +36,16 @@ void main() {
 
     // Three cached anime with 12 episodes; 1 and 2 are being watched.
     await db.animeDao.upsertAll([testAnime(1), testAnime(2), testAnime(3)]);
-    await entries.save(const ListEntry(animeId: 1, status: WatchStatus.watching));
-    await entries.save(const ListEntry(animeId: 2, status: WatchStatus.watching));
-    await entries.save(const ListEntry(animeId: 3, status: WatchStatus.planned));
+    await entries
+        .save(const ListEntry(animeId: 1, status: WatchStatus.watching));
+    await entries
+        .save(const ListEntry(animeId: 2, status: WatchStatus.watching));
+    await entries
+        .save(const ListEntry(animeId: 3, status: WatchStatus.planned));
   });
   tearDown(() => db.close());
 
-  test('a new episode updates the database and posts a notification',
-      () async {
+  test('a new episode updates the database and posts a notification', () async {
     api.byId = {1: dto(1, episodes: 13), 2: dto(2)};
 
     expect(await check.run(), isTrue);

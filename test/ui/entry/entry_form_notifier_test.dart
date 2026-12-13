@@ -111,8 +111,7 @@ void main() {
     );
   });
 
-  test('anime not cached and the fetch fails: error; retry loads it',
-      () async {
+  test('anime not cached and the fetch fails: error; retry loads it', () async {
     final repository = FakeAnimeRepository()
       ..refreshAnimeError = const NetworkException();
     final (state, notifier) = await open(5, repository: repository);

@@ -10,8 +10,6 @@ class SelectedAnimeNotifier extends Notifier<int?> {
   int? build() => null;
 
   void select(int id) => state = id;
-
-  void clear() => state = null;
 }
 
 final selectedAnimeIdProvider =

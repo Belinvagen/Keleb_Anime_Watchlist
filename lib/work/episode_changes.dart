@@ -44,8 +44,8 @@ class EpisodeChange {
       other.newStatus == newStatus;
 
   @override
-  int get hashCode =>
-      Object.hash(animeId, title, oldEpisodes, newEpisodes, oldStatus, newStatus);
+  int get hashCode => Object.hash(
+      animeId, title, oldEpisodes, newEpisodes, oldStatus, newStatus);
 
   @override
   String toString() => 'EpisodeChange($animeId, $message)';

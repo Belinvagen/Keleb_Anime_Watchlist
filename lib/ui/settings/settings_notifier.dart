@@ -97,11 +97,10 @@ class SettingsNotifier extends Notifier<SettingsState> {
     return (await anime.getAnime(id))?.displayTitle;
   }
 
-  Future<void> _reschedule() =>
-      ref.read(episodeCheckSchedulerProvider).apply(
-            notificationsEnabled: state.notificationsEnabled,
-            wifiOnly: state.wifiOnlySync,
-          );
+  Future<void> _reschedule() => ref.read(episodeCheckSchedulerProvider).apply(
+        notificationsEnabled: state.notificationsEnabled,
+        wifiOnly: state.wifiOnlySync,
+      );
 }
 
 final settingsProvider =

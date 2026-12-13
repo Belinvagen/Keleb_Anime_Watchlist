@@ -59,7 +59,7 @@ void main() {
       final (api, _) = buildApi((_) => (429, {'status': 429}));
 
       await expectLater(
-        safeCall(() => api.getTopAnime()),
+        safeCall(() => api.getSeasonNow()),
         throwsA(isA<RateLimitedException>()),
       );
     });

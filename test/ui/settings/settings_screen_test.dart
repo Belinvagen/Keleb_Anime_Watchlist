@@ -166,8 +166,7 @@ void main() {
       expect(tile.enabled, isFalse);
     });
 
-    testWidgets('debug action lowers the first Watching anime',
-        (tester) async {
+    testWidgets('debug action lowers the first Watching anime', (tester) async {
       final animeRepository = FakeAnimeRepository(
         cached: [anime(7, title: 'Frieren')],
       );

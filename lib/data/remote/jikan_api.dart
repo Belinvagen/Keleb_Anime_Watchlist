@@ -22,13 +22,6 @@ abstract class JikanApi {
     @Query('sfw') bool? sfw = true,
   });
 
-  /// Top-ranked anime.
-  @GET('/top/anime')
-  Future<AnimeListResponse> getTopAnime({
-    @Query('page') int? page,
-    @Query('sfw') bool? sfw = true,
-  });
-
   /// Catalog search by title.
   @GET('/anime')
   Future<AnimeListResponse> searchAnime(

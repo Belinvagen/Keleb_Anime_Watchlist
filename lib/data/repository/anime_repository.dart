@@ -36,8 +36,7 @@ class AnimeRepository {
       _dao.watchById(id).map((row) => row?.toDomain());
 
   /// One cached anime right now (no stream), or null when not cached.
-  Future<Anime?> getAnime(int id) async =>
-      (await _dao.getById(id))?.toDomain();
+  Future<Anime?> getAnime(int id) async => (await _dao.getById(id))?.toDomain();
 
   /// Debug only: makes the cached row look one episode behind, so the next
   /// background check finds a "new" episode. When the episode count is

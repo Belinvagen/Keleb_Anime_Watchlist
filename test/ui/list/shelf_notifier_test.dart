@@ -36,12 +36,12 @@ void main() {
     expect(planned(), isA<UiEmpty<dynamic>>());
   });
 
-  test('delete hides the row at once and returns the entry for Undo',
-      () async {
+  test('delete hides the row at once and returns the entry for Undo', () async {
     final container = await createContainer(entries: entries);
     final state = keepAlive(container, shelfProvider(WatchStatus.watching));
     await pumpEventQueue();
-    final notifier = container.read(shelfProvider(WatchStatus.watching).notifier);
+    final notifier =
+        container.read(shelfProvider(WatchStatus.watching).notifier);
     final item = (state() as UiData<List<EntryWithAnime>>)
         .value
         .firstWhere((e) => e.anime.id == 1);
@@ -59,7 +59,8 @@ void main() {
     final container = await createContainer(entries: entries);
     final state = keepAlive(container, shelfProvider(WatchStatus.watching));
     await pumpEventQueue();
-    final notifier = container.read(shelfProvider(WatchStatus.watching).notifier);
+    final notifier =
+        container.read(shelfProvider(WatchStatus.watching).notifier);
     final item = (state() as UiData<List<EntryWithAnime>>).value.first;
 
     final entry = await notifier.delete(item);

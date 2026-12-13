@@ -40,7 +40,9 @@ void main() {
     expect(ok, isFalse);
     expect(container.read(settingsProvider).notificationsEnabled, isFalse);
     expect(
-      container.read(sharedPreferencesProvider).getBool(notificationsEnabledKey),
+      container
+          .read(sharedPreferencesProvider)
+          .getBool(notificationsEnabledKey),
       isNull,
     );
     expect(scheduler.calls, isEmpty);

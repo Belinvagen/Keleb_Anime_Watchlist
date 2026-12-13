@@ -27,10 +27,6 @@ class FakeJikanApi implements JikanApi {
       _answer('seasonNow', () => AnimeListResponse(data: seasonNow));
 
   @override
-  Future<AnimeListResponse> getTopAnime({int? page, bool? sfw = true}) =>
-      _answer('top', () => AnimeListResponse(data: seasonNow));
-
-  @override
   Future<AnimeListResponse> searchAnime(
     String query, {
     int? page,
