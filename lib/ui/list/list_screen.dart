@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/model/list_entry.dart';
 import '../../data/model/watch_status.dart';
-import '../common/active_tab_hero_mode.dart';
 import '../common/anime_card.dart';
 import '../common/anime_poster.dart';
 import '../common/async_state_view.dart';
@@ -18,24 +17,21 @@ class ListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ActiveTabHeroMode(
-      child: DefaultTabController(
-        length: WatchStatus.values.length,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('My List'),
-            bottom: TabBar(
-              tabs: [
-                for (final status in WatchStatus.values)
-                  Tab(text: status.label),
-              ],
-            ),
-          ),
-          body: TabBarView(
-            children: [
-              for (final status in WatchStatus.values) _Shelf(status: status),
+    return DefaultTabController(
+      length: WatchStatus.values.length,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('My List'),
+          bottom: TabBar(
+            tabs: [
+              for (final status in WatchStatus.values) Tab(text: status.label),
             ],
           ),
+        ),
+        body: TabBarView(
+          children: [
+            for (final status in WatchStatus.values) _Shelf(status: status),
+          ],
         ),
       ),
     );

@@ -19,8 +19,7 @@ import '../../helpers/fixtures.dart';
 
 void main() {
   group('KitsuApi', () {
-    test('getSeason filters by season and year, most popular first',
-        () async {
+    test('getSeason filters by season and year, most popular first', () async {
       final (api, adapter) =
           buildApi((_) => (200, readJsonFixture('season_fall_2026.json')));
 

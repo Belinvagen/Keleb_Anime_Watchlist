@@ -52,11 +52,16 @@ void main() {
     // A number instead of a string still works.
     expect(parse({'averageRating': 75}).data.score, 7.5);
     // No English title: falls back to null (the app shows the romanized one).
-    expect(parse({'titles': {'en': ''}}).data.titleEnglish, isNull);
+    expect(
+        parse({
+          'titles': {'en': ''}
+        }).data.titleEnglish,
+        isNull);
     expect(parse({'nsfw': true}).data.isAdult, isTrue);
   });
 
-  test('a malformed id is a FormatException (safeCall turns it into '
+  test(
+      'a malformed id is a FormatException (safeCall turns it into '
       'ParseException)', () {
     expect(
       () => AnimeResponse.fromJson({

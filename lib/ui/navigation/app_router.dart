@@ -10,6 +10,7 @@ import '../entry/entry_screen.dart';
 import '../list/list_screen.dart';
 import '../settings/settings_screen.dart';
 import 'app_shell.dart';
+import 'tab_branch_container.dart';
 
 /// Navigator for routes drawn above the bottom bar (detail and entry form).
 final GlobalKey<NavigatorState> rootNavigatorKey =
@@ -31,8 +32,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.discover,
     routes: [
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, shell) => AppShell(shell: shell),
+        navigatorContainerBuilder: (context, shell, children) =>
+            TabBranchContainer(
+          currentIndex: shell.currentIndex,
+          children: children,
+        ),
         branches: [
           StatefulShellBranch(
             routes: [

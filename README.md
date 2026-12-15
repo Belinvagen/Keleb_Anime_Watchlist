@@ -65,7 +65,7 @@ capped at 3 GB in `android/gradle.properties`.
 
 ```bash
 flutter analyze                                  # static analysis, expected: no issues
-flutter test                                     # 172 unit and widget tests
+flutter test                                     # 175 unit and widget tests
 flutter test integration_test/app_test.dart      # end-to-end flow (needs a device or emulator)
 flutter test --coverage                          # writes coverage/lcov.info (93% of lines)
 ```

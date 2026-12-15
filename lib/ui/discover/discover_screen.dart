@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/model/anime.dart';
-import '../common/active_tab_hero_mode.dart';
 import '../common/anime_card.dart';
 import '../common/async_state_view.dart';
 import '../common/offline_banner.dart';
@@ -36,43 +35,41 @@ class DiscoverScreen extends ConsumerWidget {
         ? searchLoading
         : feed.isRefreshing && feed.offlineMessage == null;
 
-    return ActiveTabHeroMode(
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Discover'),
-          bottom: showProgress
-              ? const PreferredSize(
-                  preferredSize: Size.fromHeight(4),
-                  child: LinearProgressIndicator(),
-                )
-              : null,
-        ),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final twoPane = constraints.maxWidth >= twoPaneBreakpoint;
-            final list = Column(
-              children: [
-                const _SearchField(),
-                Expanded(
-                  child: searching
-                      ? _SearchResults(twoPane: twoPane)
-                      : _Feed(twoPane: twoPane),
-                ),
-              ],
-            );
-            if (!twoPane) return list;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Discover'),
+        bottom: showProgress
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(4),
+                child: LinearProgressIndicator(),
+              )
+            : null,
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final twoPane = constraints.maxWidth >= twoPaneBreakpoint;
+          final list = Column(
+            children: [
+              const _SearchField(),
+              Expanded(
+                child: searching
+                    ? _SearchResults(twoPane: twoPane)
+                    : _Feed(twoPane: twoPane),
+              ),
+            ],
+          );
+          if (!twoPane) return list;
 
-            return Row(
-              children: [
-                // The list keeps a comfortable reading width; the detail
-                // pane gets the rest.
-                SizedBox(width: listPaneWidth, child: list),
-                const VerticalDivider(width: 1),
-                const Expanded(child: _DetailPane()),
-              ],
-            );
-          },
-        ),
+          return Row(
+            children: [
+              // The list keeps a comfortable reading width; the detail
+              // pane gets the rest.
+              SizedBox(width: listPaneWidth, child: list),
+              const VerticalDivider(width: 1),
+              const Expanded(child: _DetailPane()),
+            ],
+          );
+        },
       ),
     );
   }

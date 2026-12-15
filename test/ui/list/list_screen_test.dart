@@ -14,7 +14,7 @@ Future<FakeEntriesRepository> _openList(
   final shows = [anime(1, title: 'Frieren'), anime(2, title: 'Dandadan')];
   final repository = FakeEntriesRepository(entries: entries, anime: shows);
   // The same anime are in the Discover feed too, so the hidden Discover tab
-  // has Heroes with the same tags (checks ActiveTabHeroMode).
+  // has Heroes with the same tags (checks TabBranchContainer's HeroMode).
   await pumpApp(
     tester,
     animeRepository: FakeAnimeRepository(cached: shows),
