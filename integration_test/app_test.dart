@@ -9,12 +9,12 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/helpers/fake_background_work.dart';
-import '../test/helpers/fake_jikan_api.dart';
+import '../test/helpers/fake_kitsu_api.dart';
 import '../test/helpers/test_database.dart';
 
 /// End-to-end flow through the real app: real repositories, real drift
 /// queries (on an in-memory database), real router and screens. Only the
-/// network (Jikan) and the two background plugins are replaced, so the
+/// network (Kitsu) and the two background plugins are replaced, so the
 /// test is fast and works offline.
 ///
 /// Run on a device or emulator:
@@ -30,19 +30,19 @@ void main() {
   Future<void> startApp(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final api = FakeJikanApi()
+    final api = FakeKitsuApi()
       ..seasonNow = [
-        dto(52991, title: 'Frieren', episodes: 28),
-        dto(57334, title: 'Dandadan', episodes: 12),
+        dto(46474, title: 'Frieren', episodes: 28),
+        dto(45398, title: 'Dandadan', episodes: 12),
       ];
-    api.byId = {for (final a in api.seasonNow) a.malId: a};
+    api.byId = {for (final a in api.seasonNow) a.id: a};
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           appDatabaseProvider.overrideWithValue(db),
-          jikanApiProvider.overrideWithValue(api),
+          kitsuApiProvider.overrideWithValue(api),
           episodeCheckSchedulerProvider
               .overrideWithValue(FakeEpisodeCheckScheduler()),
           episodeNotificationsProvider
@@ -67,7 +67,7 @@ void main() {
     //    it fills the right-hand pane. Both show the "Add to list" button.
     await tester.tap(find.text('Frieren'));
     await tester.pumpAndSettle();
-    expect(find.text('28 episodes', findRichText: true), findsWidgets);
+    expect(find.textContaining('TV · 28 episodes'), findsWidgets);
     await tester.tap(find.widgetWithText(FilledButton, 'Add to list'));
     await tester.pumpAndSettle();
 
@@ -131,7 +131,7 @@ void main() {
 
     // And it really is in the database.
     final saved = await db.entriesDao.getByStatus(WatchStatus.watching);
-    expect(saved.single.animeId, 52991);
+    expect(saved.single.animeId, 46474);
     expect(saved.single.episodesWatched, 5);
     expect(saved.single.rating, 9);
     expect(saved.single.notes, 'Rewatching the Aura fight');

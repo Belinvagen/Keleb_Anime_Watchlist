@@ -111,7 +111,7 @@ class SettingsScreen extends ConsumerWidget {
             leading: Icon(Icons.info_outline),
             title: Text('Anime data'),
             subtitle: Text(
-              'From the Jikan API (an unofficial MyAnimeList API). '
+              'From the Kitsu API (kitsu.io). '
               'Your list is stored only on this device.',
             ),
           ),

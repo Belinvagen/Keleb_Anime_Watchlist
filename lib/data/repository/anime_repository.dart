@@ -3,26 +3,26 @@ import 'package:drift/drift.dart' show Value;
 import '../local/anime_dao.dart';
 import '../model/anime.dart';
 import '../remote/dto/anime_dto.dart';
-import '../remote/jikan_api.dart';
+import '../remote/kitsu_api.dart';
 import '../remote/safe_call.dart';
 import 'mappers.dart';
 
 /// Single source of truth for anime data.
 ///
 /// Offline-first: screens only ever *watch* the database. The `refresh...`
-/// methods fetch from Jikan and write into the database, and the open
+/// methods fetch from Kitsu and write into the database, and the open
 /// streams then emit the new data by themselves. If a fetch fails, the
 /// cached rows are left untouched and an `AppException` is thrown.
 class AnimeRepository {
   AnimeRepository({
-    required JikanApi api,
+    required KitsuApi api,
     required AnimeDao dao,
     DateTime Function()? clock,
   })  : _api = api,
         _dao = dao,
         _clock = clock ?? DateTime.now;
 
-  final JikanApi _api;
+  final KitsuApi _api;
   final AnimeDao _dao;
   final DateTime Function() _clock;
 
@@ -55,12 +55,14 @@ class AnimeRepository {
     return true;
   }
 
-  /// Downloads this season's anime and replaces the Discover feed.
+  /// Downloads this season's anime (most popular first) and replaces the
+  /// Discover feed. The season comes from today's date.
   ///
   /// Clearing the old positions and writing the new ones happens in one
   /// transaction, so the screen never sees a half-written feed.
   Future<void> refreshDiscover() async {
-    final response = await safeCall(() => _api.getSeasonNow());
+    final (:season, :year) = seasonAt(_clock());
+    final response = await safeCall(() => _api.getSeason(season, year));
     final items = _withoutDuplicates(response.data);
     final now = _clock();
 
@@ -92,12 +94,12 @@ class AnimeRepository {
     return [for (final item in items) item.toDomain()];
   }
 
-  /// Jikan occasionally returns the same anime twice in one page.
+  /// Drops adult titles and any anime listed twice in one page.
   List<AnimeDto> _withoutDuplicates(List<AnimeDto> items) {
     final seen = <int>{};
     return [
       for (final item in items)
-        if (seen.add(item.malId)) item,
+        if (!item.isAdult && seen.add(item.id)) item,
     ];
   }
 }

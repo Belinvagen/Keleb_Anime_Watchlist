@@ -1,0 +1,66 @@
+{
+  "data": [
+    {
+      "id": "46917",
+      "type": "anime",
+      "attributes": {
+        "canonicalTitle": "Tensei Shitara Ken Deshita 2nd Season",
+        "titles": {
+          "en": "Reincarnated as a Sword Season 2",
+          "en_jp": "Tensei Shitara Ken Deshita 2nd Season",
+          "ja_jp": "転生したら剣でした 第2期"
+        },
+        "synopsis": "The second season of Tensei Shitara Ken Deshita.\n\nNote: Each episode was streamed one week in advance of the TV broadcast, starting on October 1, 2026, on Abema. Regular broadcasting began on October 8, 2026.",
+        "subtype": "TV",
+        "episodeCount": 12,
+        "status": "current",
+        "averageRating": "76.98",
+        "startDate": "2026-10-01",
+        "posterImage": {
+          "tiny": "https://media.kitsu.app/anime/46917/poster_image/tiny-28e03b0c28ffb599418e77ebd1f4e4a9.jpeg",
+          "small": "https://media.kitsu.app/anime/46917/poster_image/small-e38a61b03c2eaf68ae8fa381fb2c5809.jpeg",
+          "medium": "https://media.kitsu.app/anime/46917/poster_image/medium-19094659e5a199988774cb6559fda77d.jpeg",
+          "large": "https://media.kitsu.app/anime/46917/poster_image/large-9c08bbf3d0eeb114934ba74acbdea07e.jpeg",
+          "original": "https://media.kitsu.app/anime/46917/poster_image/1a4e5c7cba2c082a6c940ebf34965b67.jpg"
+        },
+        "nsfw": false,
+        "ageRating": "PG",
+        "userCount": 2223
+      }
+    },
+    {
+      "id": "48397",
+      "type": "anime",
+      "attributes": {
+        "canonicalTitle": "Kikansha no Mahou wa Tokubetsu desu 2nd Season",
+        "titles": {
+          "en": "A Returner's Magic Should Be Special Season 2",
+          "en_jp": "Kikansha no Mahou wa Tokubetsu desu 2nd Season",
+          "ja_jp": "帰還者の魔法は特別です 第2期"
+        },
+        "synopsis": "The second season of Kikansha no Mahou wa Tokubetsu desu.",
+        "subtype": "TV",
+        "episodeCount": null,
+        "status": "current",
+        "averageRating": null,
+        "startDate": "2026-10-08",
+        "posterImage": {
+          "tiny": "https://media.kitsu.app/anime/48397/poster_image/tiny-cebaa06d1260464e9f8943479b38ec3b.jpeg",
+          "small": "https://media.kitsu.app/anime/48397/poster_image/small-1e13afbbe0aad1f7abd0a3ee918c7104.jpeg",
+          "medium": "https://media.kitsu.app/anime/48397/poster_image/medium-0cbfc13b22520f404d39d1692dce0828.jpeg",
+          "large": "https://media.kitsu.app/anime/48397/poster_image/large-872f73365c8858abcec975a61bbe6d11.jpeg",
+          "original": "https://media.kitsu.app/anime/48397/poster_image/427d2c015f781602da7a115dbc5dd8ed.jpg"
+        },
+        "nsfw": false,
+        "ageRating": "PG",
+        "userCount": 1082
+      }
+    }
+  ],
+  "meta": {
+    "count": 139
+  },
+  "links": {
+    "next": "https://kitsu.io/api/edge/anime?filter%5Bseason%5D=fall&filter%5BseasonYear%5D=2026&page%5Blimit%5D=20&page%5Boffset%5D=20&sort=-userCount"
+  }
+}

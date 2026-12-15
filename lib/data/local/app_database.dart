@@ -33,12 +33,22 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
+  /// 1: anime ids were MyAnimeList ids (Jikan API).
+  /// 2: anime ids are Kitsu ids. Same tables, different numbering.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // Rows saved under MyAnimeList ids would point at the wrong
+            // Kitsu anime, so the cache and the list start over.
+            await delete(listEntriesTable).go();
+            await delete(animeTable).go();
+          }
+        },
         beforeOpen: (details) async {
           // SQLite ignores REFERENCES unless this is switched on per connection.
           await customStatement('PRAGMA foreign_keys = ON');

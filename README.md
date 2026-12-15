@@ -30,17 +30,24 @@ plugins.
 
 ## API
 
-[Jikan v4](https://docs.api.jikan.moe/), an unofficial REST API for MyAnimeList. No API key is needed,
-so the repository contains no secrets.
+[Kitsu](https://kitsu.docs.apiary.io/), a free REST API for anime (JSON:API format). No API key is
+needed, so the repository contains no secrets.
 
 | Endpoint | Used for |
 | --- | --- |
-| `GET /seasons/now` | Discover feed |
-| `GET /anime?q=` | Search |
+| `GET /anime?filter[season]=fall&filter[seasonYear]=2026&sort=-userCount` | Discover feed: this season, most popular first (the season comes from today's date) |
+| `GET /anime?filter[text]=frieren` | Search |
 | `GET /anime/{id}` | Detail page and the background episode check |
 
-Jikan allows about 3 requests per second. The app debounces search (400 ms), keeps a 400 ms gap between
-calls in the background task, and turns HTTP 429 into a readable "Too many requests" message with Retry.
+Kitsu's answers are converted to the app's own model in the network layer (`AnimeDto`): its status
+`current` becomes "Currently Airing", its 0–100 rating becomes a score out of 10, and adult titles are
+dropped. The app debounces search (400 ms), keeps a 400 ms gap between calls in the background task,
+and turns HTTP 429 into a readable "Too many requests" message with Retry.
+
+The project started on Jikan (a MyAnimeList API). When Jikan's server went down for days in December
+2026, the network layer was switched to Kitsu. Thanks to the repository pattern, only `lib/data/remote/`
+and the mappers changed; screens, state holders, the database and the background task were untouched.
+Database version 2 clears rows saved under the old MyAnimeList ids.
 
 ## Setup
 
@@ -58,7 +65,7 @@ capped at 3 GB in `android/gradle.properties`.
 
 ```bash
 flutter analyze                                  # static analysis, expected: no issues
-flutter test                                     # 167 unit and widget tests
+flutter test                                     # 172 unit and widget tests
 flutter test integration_test/app_test.dart      # end-to-end flow (needs a device or emulator)
 flutter test --coverage                          # writes coverage/lcov.info (93% of lines)
 ```
@@ -89,13 +96,13 @@ _To be added by the developers before submission. Take them on an emulator with
 | # | Requirement | Where |
 | --- | --- | --- |
 | 1 | Screens: list, detail, form | `lib/ui/discover/discover_screen.dart`, `lib/ui/list/list_screen.dart`, `lib/ui/detail/detail_screen.dart`, `lib/ui/entry/entry_screen.dart` |
-| 2 | Lazy list with real data | `ListView.builder` in `discover_screen.dart` and `list_screen.dart`, fed by Jikan through the database |
+| 2 | Lazy list with real data | `ListView.builder` in `discover_screen.dart` and `list_screen.dart`, fed by Kitsu through the database |
 | 3 | Material 3 theme, light and dark | `lib/ui/theme/app_theme.dart` (`ColorScheme.fromSeed`), `theme_mode_notifier.dart`, theme switch in Settings |
 | 6 | Lifecycle | `lib/app.dart` (`AppLifecycleListener`: refresh on resume when data is older than 5 minutes); rotation keeps state (`test/ui/rotation_test.dart`) |
 | 7 | State holders, no logic in UI | `*_notifier.dart` in every `lib/ui/<screen>/` folder; screens only render state and forward events |
 | 8 | Bottom bar plus argument route | `lib/ui/navigation/app_router.dart` (`StatefulShellRoute` with 3 tabs, `/anime/:id`, `/entry/:animeId`), `app_shell.dart` (`NavigationBar`) |
 | 9 | Loading, error with retry, empty states | `lib/ui/common/ui_state.dart` (sealed `UiState`), `async_state_view.dart`, `offline_banner.dart` |
-| 10 | REST API with typed models | `lib/data/remote/jikan_api.dart` (Retrofit), `dto/` (`json_serializable`), `safe_call.dart` + `app_exception.dart` (typed errors) |
+| 10 | REST API with typed models | `lib/data/remote/kitsu_api.dart` (Retrofit), `dto/` (`json_serializable`), `safe_call.dart` + `app_exception.dart` (typed errors) |
 | 11 | Repository plus dependency injection | `lib/data/repository/`, `lib/di/providers.dart` (Riverpod; tests override any provider) |
 | 12 | Database with 2 tables, reactive query, saved setting, offline list | `lib/data/local/tables.dart` (`anime`, `list_entries` with a foreign key), `entries_dao.dart` (`watchByStatus` join stream), `settings_repository.dart` (`shared_preferences`), offline banner on cached data |
 | 13 | WorkManager task with notification and Android 13+ permission | `lib/work/` (`callback_dispatcher.dart`, `episode_check.dart`, `episode_check_scheduler.dart`, `episode_notifications.dart`), `POST_NOTIFICATIONS` in `android/app/src/main/AndroidManifest.xml`, permission request in `settings_notifier.dart` |
@@ -110,7 +117,7 @@ image cache (`cached_network_image`), and accessibility labels for posters, scor
 UI (screens)  ──watch──▶  state holders (Riverpod Notifiers)
                                    │ call
                                    ▼
-                            repositories  ──▶  Jikan API (dio + retrofit)
+                            repositories  ──▶  Kitsu API (dio + retrofit)
                                    │
                                    ▼ write / watch (streams)
                             drift database (SQLite)

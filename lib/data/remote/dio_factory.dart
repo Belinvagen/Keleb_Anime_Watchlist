@@ -1,18 +1,19 @@
 import 'package:dio/dio.dart';
 
-import 'jikan_api.dart';
+import 'kitsu_api.dart';
 
-/// Builds the [Dio] instance used for Jikan.
+/// Builds the [Dio] instance used for Kitsu.
 ///
-/// A plain function (not a provider) so the background worker in part 12 can
-/// build its own instance in a separate isolate.
-Dio createJikanDio() {
+/// A plain function (not a provider) so the background worker can build its
+/// own instance in a separate isolate.
+Dio createKitsuDio() {
   return Dio(
     BaseOptions(
-      baseUrl: jikanBaseUrl,
+      baseUrl: kitsuBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 15),
-      headers: {'Accept': 'application/json'},
+      // Kitsu speaks JSON:API; dio still decodes it as JSON.
+      headers: {'Accept': 'application/vnd.api+json'},
     ),
   );
 }

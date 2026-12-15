@@ -7,58 +7,59 @@ part of 'anime_dto.dart';
 // **************************************************************************
 
 AnimeDto _$AnimeDtoFromJson(Map<String, dynamic> json) => AnimeDto(
-      malId: (json['mal_id'] as num).toInt(),
-      title: json['title'] as String?,
-      titleEnglish: json['title_english'] as String?,
-      images: json['images'] == null
-          ? null
-          : ImagesDto.fromJson(json['images'] as Map<String, dynamic>),
-      synopsis: json['synopsis'] as String?,
-      type: json['type'] as String?,
-      episodes: (json['episodes'] as num?)?.toInt(),
-      status: json['status'] as String?,
-      airing: json['airing'] as bool?,
-      score: (json['score'] as num?)?.toDouble(),
-      year: (json['year'] as num?)?.toInt(),
+      id: _parseId(json['id']),
+      attributes: AnimeAttributesDto.fromJson(
+          json['attributes'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$AnimeDtoToJson(AnimeDto instance) => <String, dynamic>{
-      'mal_id': instance.malId,
-      'title': instance.title,
-      'title_english': instance.titleEnglish,
-      'images': instance.images,
-      'synopsis': instance.synopsis,
-      'type': instance.type,
-      'episodes': instance.episodes,
-      'status': instance.status,
-      'airing': instance.airing,
-      'score': instance.score,
-      'year': instance.year,
+      'id': instance.id,
+      'attributes': instance.attributes,
     };
 
-ImagesDto _$ImagesDtoFromJson(Map<String, dynamic> json) => ImagesDto(
-      jpg: json['jpg'] == null
+AnimeAttributesDto _$AnimeAttributesDtoFromJson(Map<String, dynamic> json) =>
+    AnimeAttributesDto(
+      canonicalTitle: json['canonicalTitle'] as String?,
+      titles: json['titles'] as Map<String, dynamic>?,
+      synopsis: json['synopsis'] as String?,
+      subtype: json['subtype'] as String?,
+      episodeCount: (json['episodeCount'] as num?)?.toInt(),
+      status: json['status'] as String?,
+      averageRating: _parseRating(json['averageRating']),
+      startDate: json['startDate'] as String?,
+      posterImage: json['posterImage'] == null
           ? null
-          : ImageUrlsDto.fromJson(json['jpg'] as Map<String, dynamic>),
-      webp: json['webp'] == null
-          ? null
-          : ImageUrlsDto.fromJson(json['webp'] as Map<String, dynamic>),
+          : PosterImageDto.fromJson(
+              json['posterImage'] as Map<String, dynamic>),
+      nsfw: json['nsfw'] as bool?,
     );
 
-Map<String, dynamic> _$ImagesDtoToJson(ImagesDto instance) => <String, dynamic>{
-      'jpg': instance.jpg,
-      'webp': instance.webp,
-    };
-
-ImageUrlsDto _$ImageUrlsDtoFromJson(Map<String, dynamic> json) => ImageUrlsDto(
-      imageUrl: json['image_url'] as String?,
-      smallImageUrl: json['small_image_url'] as String?,
-      largeImageUrl: json['large_image_url'] as String?,
-    );
-
-Map<String, dynamic> _$ImageUrlsDtoToJson(ImageUrlsDto instance) =>
+Map<String, dynamic> _$AnimeAttributesDtoToJson(AnimeAttributesDto instance) =>
     <String, dynamic>{
-      'image_url': instance.imageUrl,
-      'small_image_url': instance.smallImageUrl,
-      'large_image_url': instance.largeImageUrl,
+      'canonicalTitle': instance.canonicalTitle,
+      'titles': instance.titles,
+      'synopsis': instance.synopsis,
+      'subtype': instance.subtype,
+      'episodeCount': instance.episodeCount,
+      'status': instance.status,
+      'averageRating': instance.averageRating,
+      'startDate': instance.startDate,
+      'posterImage': instance.posterImage,
+      'nsfw': instance.nsfw,
+    };
+
+PosterImageDto _$PosterImageDtoFromJson(Map<String, dynamic> json) =>
+    PosterImageDto(
+      small: json['small'] as String?,
+      medium: json['medium'] as String?,
+      large: json['large'] as String?,
+      original: json['original'] as String?,
+    );
+
+Map<String, dynamic> _$PosterImageDtoToJson(PosterImageDto instance) =>
+    <String, dynamic>{
+      'small': instance.small,
+      'medium': instance.medium,
+      'large': instance.large,
+      'original': instance.original,
     };

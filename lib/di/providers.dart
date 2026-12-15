@@ -6,7 +6,7 @@ import '../data/local/anime_dao.dart';
 import '../data/local/app_database.dart';
 import '../data/local/entries_dao.dart';
 import '../data/remote/dio_factory.dart';
-import '../data/remote/jikan_api.dart';
+import '../data/remote/kitsu_api.dart';
 import '../data/repository/anime_repository.dart';
 import '../data/repository/entries_repository.dart';
 import '../data/repository/settings_repository.dart';
@@ -29,13 +29,13 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 // ---- Network ----
 
 final dioProvider = Provider<Dio>((ref) {
-  final dio = createJikanDio();
+  final dio = createKitsuDio();
   ref.onDispose(dio.close);
   return dio;
 });
 
-final jikanApiProvider = Provider<JikanApi>(
-  (ref) => JikanApi(ref.watch(dioProvider)),
+final kitsuApiProvider = Provider<KitsuApi>(
+  (ref) => KitsuApi(ref.watch(dioProvider)),
 );
 
 // ---- Database ----
@@ -60,7 +60,7 @@ final entriesDaoProvider = Provider<EntriesDao>(
 
 final animeRepositoryProvider = Provider<AnimeRepository>(
   (ref) => AnimeRepository(
-    api: ref.watch(jikanApiProvider),
+    api: ref.watch(kitsuApiProvider),
     dao: ref.watch(animeDaoProvider),
   ),
 );

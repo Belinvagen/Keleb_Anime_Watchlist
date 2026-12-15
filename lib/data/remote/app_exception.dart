@@ -15,7 +15,7 @@ final class NetworkException extends AppException {
   const NetworkException([super.message = 'No internet connection.']);
 }
 
-/// HTTP 429: Jikan allows about 3 requests per second and 60 per minute.
+/// HTTP 429: the server received too many requests in a short time.
 final class RateLimitedException extends AppException {
   const RateLimitedException([
     super.message = 'Too many requests. Please wait a moment and try again.',

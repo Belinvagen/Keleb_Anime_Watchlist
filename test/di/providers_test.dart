@@ -1,10 +1,10 @@
-import 'package:anime_watchlist/data/remote/jikan_api.dart';
+import 'package:anime_watchlist/data/remote/kitsu_api.dart';
 import 'package:anime_watchlist/di/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../helpers/fake_jikan_api.dart';
+import '../helpers/fake_kitsu_api.dart';
 import '../helpers/test_database.dart';
 
 void main() {
@@ -12,13 +12,13 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final db = createTestDatabase();
-    final api = FakeJikanApi()..seasonNow = [dto(1), dto(2)];
+    final api = FakeKitsuApi()..seasonNow = [dto(1), dto(2)];
 
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         appDatabaseProvider.overrideWithValue(db),
-        jikanApiProvider.overrideWithValue(api),
+        kitsuApiProvider.overrideWithValue(api),
       ],
     );
     addTearDown(() async {
@@ -29,16 +29,16 @@ void main() {
     final repository = container.read(animeRepositoryProvider);
     await repository.refreshDiscover();
 
-    expect(api.calls, ['seasonNow']);
+    expect(api.calls.single, startsWith('season:'));
     expect(await repository.watchDiscover().first, hasLength(2));
     expect(container.read(settingsRepositoryProvider).wifiOnlySync, isFalse);
     expect(container.read(entriesRepositoryProvider), isNotNull);
   });
 
-  test('the real JikanApi is created by default', () {
+  test('the real KitsuApi is created by default', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
-    expect(container.read(jikanApiProvider), isA<JikanApi>());
+    expect(container.read(kitsuApiProvider), isA<KitsuApi>());
   });
 }

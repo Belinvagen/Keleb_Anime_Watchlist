@@ -27,15 +27,15 @@ class EpisodeCheck {
   final Future<void> Function(EpisodeChange change) _notify;
   final Future<void> Function(Duration) _delay;
 
-  /// Pause between two API calls. Jikan allows about 3 requests a second,
-  /// so 400 ms keeps us safely under the limit.
+  /// Pause between two API calls, so a long Watching list never floods the
+  /// API (and never triggers an HTTP 429 "too many requests").
   final Duration gap;
 
   /// Returns true when the run is finished, false when WorkManager should
-  /// retry later (no network, or Jikan answered 429 "too many requests").
+  /// retry later (no network, or the API answered 429 "too many requests").
   ///
   /// Other errors for a single anime (for example a 404 because it was
-  /// removed from MyAnimeList) skip that anime and carry on.
+  /// removed from Kitsu) skip that anime and carry on.
   Future<bool> run() async {
     final watching = await _entries.getByStatus(WatchStatus.watching);
 

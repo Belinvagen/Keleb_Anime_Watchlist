@@ -14,7 +14,7 @@ extension AnimeDtoMapping on AnimeDto {
     Value<int?> discoverOrder = const Value.absent(),
   }) {
     return AnimeTableCompanion.insert(
-      id: Value(malId),
+      id: Value(id),
       title: (title == null || title!.isEmpty) ? 'Untitled' : title!,
       titleEnglish: Value(titleEnglish),
       imageUrl: Value(imageUrl),
@@ -30,7 +30,7 @@ extension AnimeDtoMapping on AnimeDto {
   }
 
   Anime toDomain() => Anime(
-        id: malId,
+        id: id,
         title: (title == null || title!.isEmpty) ? 'Untitled' : title!,
         titleEnglish: titleEnglish,
         imageUrl: imageUrl,

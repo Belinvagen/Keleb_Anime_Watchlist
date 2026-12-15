@@ -13,7 +13,7 @@ class Anime {
     this.year,
   });
 
-  /// MyAnimeList id.
+  /// Kitsu id.
   final int id;
 
   /// Romanized original title (always present).

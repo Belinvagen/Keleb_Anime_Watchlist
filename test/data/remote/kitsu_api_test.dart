@@ -1,6 +1,6 @@
 import 'package:anime_watchlist/data/remote/app_exception.dart';
 import 'package:anime_watchlist/data/remote/dio_factory.dart';
-import 'package:anime_watchlist/data/remote/jikan_api.dart';
+import 'package:anime_watchlist/data/remote/kitsu_api.dart';
 import 'package:anime_watchlist/data/remote/safe_call.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,49 +8,65 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/fixtures.dart';
 
-/// Builds a [JikanApi] whose requests are answered by [handler].
-(JikanApi, FakeHttpAdapter) buildApi(
+/// Builds a [KitsuApi] whose requests are answered by [handler].
+(KitsuApi, FakeHttpAdapter) buildApi(
   (int, Object?) Function(RequestOptions options) handler,
 ) {
   final adapter = FakeHttpAdapter(handler);
-  final dio = createJikanDio()..httpClientAdapter = adapter;
-  return (JikanApi(dio), adapter);
+  final dio = createKitsuDio()..httpClientAdapter = adapter;
+  return (KitsuApi(dio), adapter);
 }
 
 void main() {
-  group('JikanApi', () {
-    test('getSeasonNow calls /seasons/now and parses the list', () async {
+  group('KitsuApi', () {
+    test('getSeason filters by season and year, most popular first',
+        () async {
       final (api, adapter) =
-          buildApi((_) => (200, readJsonFixture('season_now.json')));
+          buildApi((_) => (200, readJsonFixture('season_fall_2026.json')));
 
-      final result = await api.getSeasonNow(page: 2);
+      final result = await api.getSeason('fall', 2026);
 
       expect(result.data, hasLength(2));
       final request = adapter.requests.single;
-      expect(request.uri.host, 'api.jikan.moe');
-      expect(request.uri.path, '/v4/seasons/now');
-      expect(request.uri.queryParameters, {'page': '2', 'sfw': 'true'});
+      expect(request.uri.host, 'kitsu.io');
+      expect(request.uri.path, '/api/edge/anime');
+      expect(request.uri.queryParameters, {
+        'filter[season]': 'fall',
+        'filter[seasonYear]': '2026',
+        'sort': '-userCount',
+        'page[limit]': '20',
+      });
     });
 
-    test('searchAnime sends the query as q', () async {
+    test('searchAnime sends the text as filter[text]', () async {
       final (api, adapter) =
-          buildApi((_) => (200, readJsonFixture('season_now.json')));
+          buildApi((_) => (200, readJsonFixture('season_fall_2026.json')));
 
       await api.searchAnime('frieren');
 
       final request = adapter.requests.single;
-      expect(request.uri.path, '/v4/anime');
-      expect(request.uri.queryParameters['q'], 'frieren');
+      expect(request.uri.path, '/api/edge/anime');
+      expect(request.uri.queryParameters['filter[text]'], 'frieren');
     });
 
     test('getAnime puts the id in the path', () async {
       final (api, adapter) =
           buildApi((_) => (200, readJsonFixture('anime_detail.json')));
 
-      final result = await api.getAnime(52991);
+      final result = await api.getAnime(46474);
 
-      expect(result.data.malId, 52991);
-      expect(adapter.requests.single.uri.path, '/v4/anime/52991');
+      expect(result.data.id, 46474);
+      expect(adapter.requests.single.uri.path, '/api/edge/anime/46474');
+    });
+  });
+
+  group('seasonAt', () {
+    test('maps months to Kitsu seasons', () {
+      expect(seasonAt(DateTime(2026, 1, 15)), (season: 'winter', year: 2026));
+      expect(seasonAt(DateTime(2026, 3, 31)), (season: 'winter', year: 2026));
+      expect(seasonAt(DateTime(2026, 4, 1)), (season: 'spring', year: 2026));
+      expect(seasonAt(DateTime(2026, 8, 10)), (season: 'summer', year: 2026));
+      expect(seasonAt(DateTime(2026, 12, 15)), (season: 'fall', year: 2026));
     });
   });
 
@@ -59,7 +75,7 @@ void main() {
       final (api, _) = buildApi((_) => (429, {'status': 429}));
 
       await expectLater(
-        safeCall(() => api.getSeasonNow()),
+        safeCall(() => api.getAnime(1)),
         throwsA(isA<RateLimitedException>()),
       );
     });
@@ -84,7 +100,7 @@ void main() {
       );
 
       await expectLater(
-        safeCall(() => api.getSeasonNow()),
+        safeCall(() => api.getAnime(1)),
         throwsA(isA<NetworkException>()),
       );
     });
@@ -93,7 +109,7 @@ void main() {
       final (api, _) = buildApi((_) => (200, {'data': 'not a list'}));
 
       await expectLater(
-        safeCall(() => api.getSeasonNow()),
+        safeCall(() => api.getAnime(1)),
         throwsA(isA<ParseException>()),
       );
     });

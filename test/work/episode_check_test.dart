@@ -8,12 +8,12 @@ import 'package:anime_watchlist/work/episode_check.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/fake_jikan_api.dart';
+import '../helpers/fake_kitsu_api.dart';
 import '../helpers/test_database.dart';
 
 void main() {
   late AppDatabase db;
-  late FakeJikanApi api;
+  late FakeKitsuApi api;
   late AnimeRepository anime;
   late EntriesRepository entries;
   late List<EpisodeChange> notified;
@@ -22,7 +22,7 @@ void main() {
 
   setUp(() async {
     db = createTestDatabase();
-    api = FakeJikanApi();
+    api = FakeKitsuApi();
     anime = AnimeRepository(api: api, dao: db.animeDao);
     entries = EntriesRepository(dao: db.entriesDao);
     notified = [];
@@ -85,7 +85,7 @@ void main() {
   test('an anime missing on the server is skipped, the rest still checked',
       () async {
     // Anime 1 is not in byId, so the fake answers 404.
-    api.byId = {2: dto(2, status: 'Finished Airing')};
+    api.byId = {2: dto(2, status: 'finished')};
 
     expect(await check.run(), isTrue);
     expect(notified.single.animeId, 2);

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'jikan_api.dart';
+part of 'kitsu_api.dart';
 
 // dart format off
 
@@ -11,9 +11,9 @@ part of 'jikan_api.dart';
 // ignore_for_file: type=lint
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter,avoid_unused_constructor_parameters,unreachable_from_main,avoid_redundant_argument_values
 
-class _JikanApi implements JikanApi {
-  _JikanApi(this._dio, {this.baseUrl, this.errorLogger}) {
-    baseUrl ??= 'https://api.jikan.moe/v4';
+class _KitsuApi implements KitsuApi {
+  _KitsuApi(this._dio, {this.baseUrl, this.errorLogger}) {
+    baseUrl ??= 'https://kitsu.io/api/edge';
   }
 
   final Dio _dio;
@@ -23,17 +23,26 @@ class _JikanApi implements JikanApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<AnimeListResponse> getSeasonNow({int? page, bool? sfw = true}) async {
+  Future<AnimeListResponse> getSeason(
+    String season,
+    int year, {
+    String sort = '-userCount',
+    int limit = kitsuPageLimit,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'page': page, r'sfw': sfw};
-    queryParameters.removeWhere((k, v) => v == null);
+    final queryParameters = <String, dynamic>{
+      r'filter[season]': season,
+      r'filter[seasonYear]': year,
+      r'sort': sort,
+      r'page[limit]': limit,
+    };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<AnimeListResponse>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/seasons/now',
+            '/anime',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -53,16 +62,13 @@ class _JikanApi implements JikanApi {
   @override
   Future<AnimeListResponse> searchAnime(
     String query, {
-    int? page,
-    bool? sfw = true,
+    int limit = kitsuPageLimit,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
-      r'q': query,
-      r'page': page,
-      r'sfw': sfw,
+      r'filter[text]': query,
+      r'page[limit]': limit,
     };
-    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<AnimeListResponse>(

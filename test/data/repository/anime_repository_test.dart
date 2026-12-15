@@ -3,17 +3,17 @@ import 'package:anime_watchlist/data/remote/app_exception.dart';
 import 'package:anime_watchlist/data/repository/anime_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../helpers/fake_jikan_api.dart';
+import '../../helpers/fake_kitsu_api.dart';
 import '../../helpers/test_database.dart';
 
 void main() {
   late AppDatabase db;
-  late FakeJikanApi api;
+  late FakeKitsuApi api;
   late AnimeRepository repository;
 
   setUp(() {
     db = createTestDatabase();
-    api = FakeJikanApi();
+    api = FakeKitsuApi();
     repository = AnimeRepository(
       api: api,
       dao: db.animeDao,
@@ -39,6 +39,21 @@ void main() {
     await repository.refreshDiscover();
 
     await expectation;
+  });
+
+  test('refreshDiscover asks Kitsu for the season of today', () async {
+    // The clock says 5 Dec 2026: the fall season.
+    await repository.refreshDiscover();
+
+    expect(api.calls, ['season:fall-2026']);
+  });
+
+  test('adult titles never reach the database', () async {
+    api.seasonNow = [dto(1), dto(2, nsfw: true)];
+
+    await repository.refreshDiscover();
+
+    expect(ids(await repository.watchDiscover().first), [1]);
   });
 
   test('refreshDiscover replaces the feed but keeps old rows cached', () async {

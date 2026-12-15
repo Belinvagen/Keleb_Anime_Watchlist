@@ -4,7 +4,7 @@ import 'package:workmanager/workmanager.dart';
 
 import '../data/local/app_database.dart';
 import '../data/remote/dio_factory.dart';
-import '../data/remote/jikan_api.dart';
+import '../data/remote/kitsu_api.dart';
 import '../data/repository/anime_repository.dart';
 import '../data/repository/entries_repository.dart';
 import '../data/repository/settings_repository.dart';
@@ -15,7 +15,7 @@ import 'episode_notifications.dart';
 ///
 /// That isolate shares no memory with the UI: no Riverpod container, no
 /// providers. So it builds its own Dio and database with the same factory
-/// functions the app uses (`createJikanDio`, `AppDatabase.open`).
+/// functions the app uses (`createKitsuDio`, `AppDatabase.open`).
 ///
 /// `@pragma('vm:entry-point')` stops the compiler from removing this
 /// function in release builds, since nothing in Dart code calls it.
@@ -29,11 +29,11 @@ void callbackDispatcher() {
     if (!SettingsRepository(prefs).notificationsEnabled) return true;
 
     final db = AppDatabase.open();
-    final dio = createJikanDio();
+    final dio = createKitsuDio();
     final notifications = EpisodeNotifications();
     try {
       final check = EpisodeCheck(
-        anime: AnimeRepository(api: JikanApi(dio), dao: db.animeDao),
+        anime: AnimeRepository(api: KitsuApi(dio), dao: db.animeDao),
         entries: EntriesRepository(dao: db.entriesDao),
         notify: notifications.show,
       );

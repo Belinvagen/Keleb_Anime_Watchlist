@@ -200,7 +200,7 @@ class $AnimeTableTable extends AnimeTable
 }
 
 class AnimeRow extends DataClass implements Insertable<AnimeRow> {
-  /// MyAnimeList id (`mal_id`). Not auto-incremented: it comes from the API.
+  /// Kitsu id. Not auto-incremented: it comes from the API.
   final int id;
   final String title;
   final String? titleEnglish;

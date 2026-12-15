@@ -56,7 +56,7 @@ class AnimeDetailView extends ConsumerWidget {
             onRetry: notifier.refresh,
             emptyIcon: Icons.search_off,
             emptyTitle: 'Anime not found',
-            emptyMessage: 'It may have been removed from MyAnimeList.',
+            emptyMessage: 'It may have been removed from the catalog.',
             dataBuilder: (context, anime) => RefreshIndicator(
               onRefresh: notifier.refresh,
               child: _DetailBody(

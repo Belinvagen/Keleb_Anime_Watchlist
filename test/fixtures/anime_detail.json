@@ -1,33 +1,35 @@
 {
   "data": {
-    "mal_id": 52991,
-    "url": "https://myanimelist.net/anime/52991/Sousou_no_Frieren",
-    "images": {
-      "jpg": {
-        "image_url": "https://cdn.myanimelist.net/images/anime/1015/138006.jpg",
-        "small_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006t.jpg",
-        "large_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg"
+    "id": "46474",
+    "type": "anime",
+    "attributes": {
+      "canonicalTitle": "Sousou no Frieren",
+      "titles": {
+        "en": "Frieren: Beyond Journey’s End",
+        "en_jp": "Sousou no Frieren",
+        "it_it": "Frieren: Oltre la Fine del Viaggio",
+        "ja_jp": "葬送のフリーレン",
+        "ko_kr": "장송의 프리렌",
+        "pt_br": "Frieren e a Jornada para o Além",
+        "th_th": "คำอธิษฐานในวันที่จากลา Frieren",
+        "zh_cn": "葬送的芙莉蓮"
       },
-      "webp": {
-        "image_url": "https://cdn.myanimelist.net/images/anime/1015/138006.webp",
-        "small_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006t.webp",
-        "large_image_url": "https://cdn.myanimelist.net/images/anime/1015/138006l.webp"
-      }
-    },
-    "approved": true,
-    "title": "Sousou no Frieren",
-    "title_english": "Frieren: Beyond Journey's End",
-    "title_japanese": "葬送のフリーレン",
-    "type": "TV",
-    "source": "Manga",
-    "episodes": 28,
-    "status": "Finished Airing",
-    "airing": false,
-    "score": 9.3,
-    "scored_by": 1000000,
-    "rank": 1,
-    "synopsis": "An elf mage looks back on a short adventure that meant more than she knew.",
-    "year": 2023,
-    "genres": [{ "mal_id": 2, "type": "anime", "name": "Adventure" }]
+      "synopsis": "After the party of heroes defeated the Demon King, they restored peace to the land and returned to lives of solitude. Generations pass, and the elven mage Frieren comes face to face with humanity’s mortality. She takes on a new apprentice and promises to fulfill old friends’ dying wishes. Can an elven mind make peace with the nature of life and death? Frieren embarks on her quest to find out.\n\n(Source: Crunchyroll)",
+      "subtype": "TV",
+      "episodeCount": 28,
+      "status": "finished",
+      "averageRating": "88.87",
+      "startDate": "2023-09-29",
+      "posterImage": {
+        "tiny": "https://media.kitsu.app/anime/46474/poster_image/tiny-f77201d59d7f322510e3d28bc1930e29.jpeg",
+        "small": "https://media.kitsu.app/anime/46474/poster_image/small-2dc1165f5acd773939c7befb0949d258.jpeg",
+        "medium": "https://media.kitsu.app/anime/46474/poster_image/medium-23e1293e41a0b54b6621eb589c3f0d62.jpeg",
+        "large": "https://media.kitsu.app/anime/46474/poster_image/large-ec9b98dd5fbf8f92532d1edb45f9e882.jpeg",
+        "original": "https://media.kitsu.app/anime/46474/poster_image/99d7df09d8cb9360b1e02825372ce612.jpg"
+      },
+      "nsfw": false,
+      "ageRating": "PG",
+      "userCount": 21673
+    }
   }
 }

@@ -2,14 +2,14 @@ import 'package:drift/drift.dart';
 
 import '../model/watch_status.dart';
 
-/// Cached anime from Jikan. Filled by Discover refreshes, detail loads and
+/// Cached anime from Kitsu. Filled by Discover refreshes, detail loads and
 /// search results; screens read only from here (offline-first).
 @DataClassName('AnimeRow')
 class AnimeTable extends Table {
   @override
   String get tableName => 'anime';
 
-  /// MyAnimeList id (`mal_id`). Not auto-incremented: it comes from the API.
+  /// Kitsu id. Not auto-incremented: it comes from the API.
   IntColumn get id => integer()();
   TextColumn get title => text()();
   TextColumn get titleEnglish => text().nullable()();

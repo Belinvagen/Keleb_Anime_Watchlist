@@ -5,7 +5,7 @@ import 'app_exception.dart';
 /// Runs an API [call] and converts any failure into an [AppException].
 ///
 /// ```dart
-/// final page = await safeCall(() => api.getSeasonNow());
+/// final page = await safeCall(() => api.getAnime(46474));
 /// ```
 Future<T> safeCall<T>(Future<T> Function() call) async {
   try {

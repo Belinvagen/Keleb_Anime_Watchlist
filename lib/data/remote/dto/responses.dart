@@ -4,22 +4,22 @@ import 'anime_dto.dart';
 
 part 'responses.g.dart';
 
-/// Wrapper for list endpoints: `{ "data": [...], "pagination": {...} }`.
-@JsonSerializable(fieldRename: FieldRename.snake)
+/// Wrapper for list endpoints: `{ "data": [...], "meta": {...}, "links": {...} }`.
+/// Only `data` is used: the app shows the first page.
+@JsonSerializable()
 class AnimeListResponse {
-  const AnimeListResponse({required this.data, this.pagination});
+  const AnimeListResponse({required this.data});
 
   factory AnimeListResponse.fromJson(Map<String, dynamic> json) =>
       _$AnimeListResponseFromJson(json);
 
   final List<AnimeDto> data;
-  final PaginationDto? pagination;
 
   Map<String, dynamic> toJson() => _$AnimeListResponseToJson(this);
 }
 
 /// Wrapper for single-item endpoints: `{ "data": {...} }`.
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable()
 class AnimeResponse {
   const AnimeResponse({required this.data});
 
@@ -29,22 +29,4 @@ class AnimeResponse {
   final AnimeDto data;
 
   Map<String, dynamic> toJson() => _$AnimeResponseToJson(this);
-}
-
-@JsonSerializable(fieldRename: FieldRename.snake)
-class PaginationDto {
-  const PaginationDto({
-    this.lastVisiblePage,
-    this.hasNextPage = false,
-    this.currentPage,
-  });
-
-  factory PaginationDto.fromJson(Map<String, dynamic> json) =>
-      _$PaginationDtoFromJson(json);
-
-  final int? lastVisiblePage;
-  final bool hasNextPage;
-  final int? currentPage;
-
-  Map<String, dynamic> toJson() => _$PaginationDtoToJson(this);
 }
