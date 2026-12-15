@@ -195,6 +195,9 @@ class _Form extends StatelessWidget {
               ButtonSegment(value: status, label: Text(status.label)),
           ],
           selected: {state.status},
+          // The filled background already marks the choice; a check mark
+          // would make "Watching" wrap onto two lines on a phone.
+          showSelectedIcon: false,
           onSelectionChanged: (selected) => notifier.setStatus(selected.first),
         ),
         const SizedBox(height: 24),

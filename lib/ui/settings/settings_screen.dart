@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,25 +85,6 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
-          // Never part of a release build.
-          if (kDebugMode)
-            ListTile(
-              leading: const Icon(Icons.bug_report_outlined),
-              title: const Text('Debug: pretend an episode is missing'),
-              subtitle: const Text(
-                'Lowers a stored episode count so the next check finds a change',
-              ),
-              onTap: () async {
-                final title = await notifier.debugRewindEpisode();
-                if (!context.mounted) return;
-                _showMessage(
-                  context,
-                  title == null
-                      ? 'Add a show to Watching first'
-                      : 'Lowered the episode count of $title. Tap Check now.',
-                );
-              },
-            ),
           const Divider(),
           const _SectionHeader('About'),
           const ListTile(

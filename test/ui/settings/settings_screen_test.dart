@@ -1,5 +1,3 @@
-import 'package:anime_watchlist/data/model/list_entry.dart';
-import 'package:anime_watchlist/data/model/watch_status.dart';
 import 'package:anime_watchlist/data/repository/settings_repository.dart';
 import 'package:anime_watchlist/di/providers.dart';
 import 'package:flutter/material.dart';
@@ -164,30 +162,6 @@ void main() {
         find.widgetWithText(ListTile, 'Check now'),
       );
       expect(tile.enabled, isFalse);
-    });
-
-    testWidgets('debug action lowers the first Watching anime', (tester) async {
-      final animeRepository = FakeAnimeRepository(
-        cached: [anime(7, title: 'Frieren')],
-      );
-      await _openSettings(
-        tester,
-        animeRepository: animeRepository,
-        entriesRepository: FakeEntriesRepository(
-          entries: [
-            const ListEntry(animeId: 7, status: WatchStatus.watching),
-          ],
-        ),
-      );
-
-      final action = find.text('Debug: pretend an episode is missing');
-      await tester.scrollUntilVisible(action, 100);
-      await tester.tap(action);
-      await tester.pumpAndSettle();
-
-      expect(animeRepository.rewound, [7]);
-      expect(find.textContaining('Lowered the episode count of Frieren'),
-          findsOneWidget);
     });
   });
 }

@@ -65,7 +65,7 @@ capped at 3 GB in `android/gradle.properties`.
 
 ```bash
 flutter analyze                                  # static analysis, expected: no issues
-flutter test                                     # 175 unit and widget tests
+flutter test                                     # 173 unit and widget tests
 flutter test integration_test/app_test.dart      # end-to-end flow (needs a device or emulator)
 flutter test --coverage                          # writes coverage/lcov.info (93% of lines)
 ```
@@ -73,23 +73,34 @@ flutter test --coverage                          # writes coverage/lcov.info (93
 ### Trying the background check
 
 Turn on **Settings → Episode notifications** and allow the permission. Add an airing show to
-**Watching**. In a debug build, tap **Debug: pretend an episode is missing**, then **Check now**. A
-notification such as "Frieren: 11 → 12 episodes" appears within about a minute.
+**Watching** and tap **Check now** (the check also runs by itself every 6 hours). When Kitsu reports a
+new episode or a status change for that show, a notification such as "Frieren: 11 → 12 episodes"
+appears. How changes are detected is covered by `test/work/episode_check_test.dart`.
+
+### Installable APK
+
+```bash
+flutter build apk --release      # build/app/outputs/flutter-apk/app-release.apk
+```
+
+On a laptop with 8 GB of RAM, add `--target-platform android-arm64` (only the 64-bit ARM version, which
+all current phones use): it needs about a third of the memory and time.
+
+The release APK is signed with Flutter's debug key, which is fine for installing it directly on a
+phone but not for publishing on Google Play.
 
 ## Screenshots
 
-_To be added by the developers before submission. Take them on an emulator with
-`adb exec-out screencap -p > docs/screenshots/<name>.png` and link them here._
+Taken on a Xiaomi phone (Android 17) with live Kitsu data, by `tool/screenshots/screenshots_test.dart`:
 
-| Screen | Light | Dark |
-| --- | --- | --- |
-| Discover | _TODO_ | _TODO_ |
-| Detail | _TODO_ | _TODO_ |
-| My List | _TODO_ | _TODO_ |
-| Add / edit form | _TODO_ | _TODO_ |
-| Settings | _TODO_ | _TODO_ |
-| Tablet / landscape (two panes) | _TODO_ | _TODO_ |
-| Notification | _TODO_ | n/a |
+```bash
+flutter drive --driver=tool/screenshots/driver.dart --target=tool/screenshots/screenshots_test.dart
+```
+
+| Discover | Search | Detail | Add to list | My List | Settings |
+| --- | --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/discover_light.png" width="150" alt="Discover (light theme)"> | <img src="docs/screenshots/search_light.png" width="150" alt="Search (light theme)"> | <img src="docs/screenshots/detail_light.png" width="150" alt="Detail (light theme)"> | <img src="docs/screenshots/form_light.png" width="150" alt="Add to list (light theme)"> | <img src="docs/screenshots/my_list_light.png" width="150" alt="My List (light theme)"> | <img src="docs/screenshots/settings_light.png" width="150" alt="Settings (light theme)"> |
+| <img src="docs/screenshots/discover_dark.png" width="150" alt="Discover (dark theme)"> | <img src="docs/screenshots/search_dark.png" width="150" alt="Search (dark theme)"> | <img src="docs/screenshots/detail_dark.png" width="150" alt="Detail (dark theme)"> | <img src="docs/screenshots/form_dark.png" width="150" alt="Add to list (dark theme)"> | <img src="docs/screenshots/my_list_dark.png" width="150" alt="My List (dark theme)"> | <img src="docs/screenshots/settings_dark.png" width="150" alt="Settings (dark theme)"> |
 
 ## Requirement coverage
 
@@ -138,4 +149,5 @@ its own API client and database connection through the same factory functions.
 | `lib/work/` | WorkManager background task and notifications. |
 | `test/` | Unit and widget tests, mirroring `lib/`. Shared fakes in `test/helpers/`. |
 | `integration_test/` | End-to-end flow: Discover → Detail → form → My List. |
-| `docs/` | Implementation plan. |
+| `docs/` | Implementation plan and README screenshots. |
+| `tool/screenshots/` | Takes the README screenshots on a device (`flutter drive`). |

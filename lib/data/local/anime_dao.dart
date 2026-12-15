@@ -44,16 +44,4 @@ class AnimeDao extends DatabaseAccessor<AppDatabase> with _$AnimeDaoMixin {
     return (select(animeTable)..where((a) => a.id.equals(id)))
         .getSingleOrNull();
   }
-
-  /// Overwrites only the episode count and airing status of one anime.
-  /// Used by the debug "pretend an episode is missing" action.
-  Future<void> updateEpisodeInfo(
-    int id, {
-    required int? episodes,
-    required String? status,
-  }) {
-    return (update(animeTable)..where((a) => a.id.equals(id))).write(
-      AnimeTableCompanion(episodes: Value(episodes), status: Value(status)),
-    );
-  }
 }

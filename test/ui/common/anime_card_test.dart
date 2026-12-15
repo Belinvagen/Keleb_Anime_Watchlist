@@ -16,6 +16,7 @@ const _anime = Anime(
 
 Future<void> _pump(
   WidgetTester tester, {
+  Anime anime = _anime,
   Object? heroTag,
   bool selected = false,
   VoidCallback? onTap,
@@ -24,7 +25,7 @@ Future<void> _pump(
     MaterialApp(
       home: Scaffold(
         body: AnimeCard(
-          anime: _anime,
+          anime: anime,
           heroTag: heroTag,
           selected: selected,
           onTap: onTap ?? () {},
@@ -44,6 +45,15 @@ void main() {
     expect(find.text('9.31'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Poster of Frieren')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Score 9.31')), findsOneWidget);
+  });
+
+  testWidgets('a movie with one episode says "1 ep"', (tester) async {
+    await _pump(
+      tester,
+      anime: const Anime(id: 3, title: 'Movie', type: 'Movie', episodes: 1),
+    );
+
+    expect(find.text('Movie · 1 ep'), findsOneWidget);
   });
 
   testWidgets('tapping calls onTap', (tester) async {

@@ -90,14 +90,4 @@ void main() {
     expect(await check.run(), isTrue);
     expect(notified.single.animeId, 2);
   });
-
-  test('debugRewind makes the next check find a change', () async {
-    api.byId = {1: dto(1), 2: dto(2)};
-    await anime.debugRewind(1);
-    expect((await anime.getAnime(1))!.episodes, 11);
-
-    await check.run();
-
-    expect(notified.single.message, '11 → 12 episodes');
-  });
 }

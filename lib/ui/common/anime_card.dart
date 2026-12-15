@@ -30,7 +30,7 @@ class AnimeCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final info = [
       if (anime.type != null) anime.type!,
-      if (anime.episodes != null) '${anime.episodes} eps',
+      if (anime.episodes case final n?) n == 1 ? '1 ep' : '$n eps',
       if (anime.year != null) '${anime.year}',
     ].join(' · ');
 

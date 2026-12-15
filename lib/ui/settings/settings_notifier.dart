@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/model/watch_status.dart';
 import '../../di/providers.dart';
 import '../theme/theme_mode_notifier.dart';
 
@@ -81,21 +80,6 @@ class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> checkNow() => ref
       .read(episodeCheckSchedulerProvider)
       .checkNow(wifiOnly: state.wifiOnlySync);
-
-  /// Debug only: makes the first Watching anime look one episode behind,
-  /// so the next check finds a change and posts a notification.
-  /// Returns its title, or null when nothing is on the Watching shelf.
-  Future<String?> debugRewindEpisode() async {
-    final watching = await ref
-        .read(entriesRepositoryProvider)
-        .getByStatus(WatchStatus.watching);
-    if (watching.isEmpty) return null;
-
-    final anime = ref.read(animeRepositoryProvider);
-    final id = watching.first.animeId;
-    if (!await anime.debugRewind(id)) return null;
-    return (await anime.getAnime(id))?.displayTitle;
-  }
 
   Future<void> _reschedule() => ref.read(episodeCheckSchedulerProvider).apply(
         notificationsEnabled: state.notificationsEnabled,

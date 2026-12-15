@@ -1,14 +1,10 @@
-import 'package:anime_watchlist/data/model/list_entry.dart';
-import 'package:anime_watchlist/data/model/watch_status.dart';
 import 'package:anime_watchlist/data/repository/settings_repository.dart';
 import 'package:anime_watchlist/di/providers.dart';
 import 'package:anime_watchlist/ui/settings/settings_notifier.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../helpers/fake_anime_repository.dart';
 import '../../helpers/fake_background_work.dart';
-import '../../helpers/fake_entries_repository.dart';
 import '../../helpers/test_container.dart';
 
 void main() {
@@ -63,23 +59,5 @@ void main() {
 
     expect(notifications.permissionRequests, 0);
     expect(scheduler.calls, ['apply(off)']);
-  });
-
-  test('debug rewind needs something on the Watching shelf', () async {
-    final animeRepository = FakeAnimeRepository(cached: [anime(4)]);
-    final entries = FakeEntriesRepository();
-    final container = await createContainer(
-      anime: animeRepository,
-      entries: entries,
-    );
-    final notifier = container.read(settingsProvider.notifier);
-
-    expect(await notifier.debugRewindEpisode(), isNull);
-
-    await entries.save(
-      const ListEntry(animeId: 4, status: WatchStatus.watching),
-    );
-    expect(await notifier.debugRewindEpisode(), 'Anime 4');
-    expect(animeRepository.rewound, [4]);
   });
 }

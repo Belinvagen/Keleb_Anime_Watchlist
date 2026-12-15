@@ -95,15 +95,6 @@ class FakeAnimeRepository implements AnimeRepository {
   Future<Anime?> getAnime(int id) async =>
       _byId[id] ?? _feed.where((a) => a.id == id).firstOrNull;
 
-  /// Ids passed to [debugRewind].
-  final List<int> rewound = [];
-
-  @override
-  Future<bool> debugRewind(int id) async {
-    rewound.add(id);
-    return true;
-  }
-
   @override
   Future<List<Anime>> search(String query) async {
     searches.add(query);

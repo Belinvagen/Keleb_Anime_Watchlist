@@ -41,6 +41,7 @@ class _AnimeWatchlistAppState extends ConsumerState<AnimeWatchlistApp> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Anime Watchlist',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ref.watch(themeModeProvider),
